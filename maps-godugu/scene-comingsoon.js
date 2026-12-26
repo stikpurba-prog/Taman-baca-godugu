@@ -1207,16 +1207,33 @@ sun.position.set(x+85,150,48);sun.target.position.set(x,0,0);sun.target.updateMa
 const jd=document.getElementById('judul');if(jd){jd.style.opacity=String(Math.max(0,Math.min(1,(t-3.5)/1.2)))}renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
 window.siap2d=()=>window.ready===true;
 
-// ===== Semua 28 karakter aktif berbaris =====
+// ===== Semua 28 karakter aktif berjalan acak =====
 const SEMUA=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
-const baris=[];
-SEMUA.forEach((id,i)=>{const t=tl.load(`../png/${id}/depan.png`);t.colorSpace=THREE.SRGBColorSpace;
-const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
-const row=i<14?0:1,col=i%14;m.position.set(-13+col*2,0.95,6.5-row*3);scene.add(m);baris.push(m)});
-const gambarLama=window.gambar2d;
-window.gambar2d=async n=>{const t=n/24;baris.forEach((m,i)=>{m.position.y=0.95+Math.abs(Math.sin(t*3+i))*0.08});
-applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),180);applyZoneVisibility(new THREE.Vector3(0,0,0),180);
-const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
-camera.position.set(0,3.2,24-t*0.8);camera.lookAt(0,1.4,0);camera.fov=46;camera.updateProjectionMatrix();
-sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
-renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
+const acak=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+const warga=SEMUA.map((id,i)=>{
+ const tex={};for(const sudut of ['depan','belakang','samping','pojok']){const t=tl.load(`../png/${id}/${sudut}.png`);t.colorSpace=THREE.SRGBColorSpace;tex[sudut]=t}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),new THREE.MeshBasicMaterial({map:tex.samping,transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
+ const x=-18+acak(i,1)*36,z=1+acak(i,2)*8,a=acak(i,3)*Math.PI*2,sp=0.7+acak(i,4)*0.7;
+ m.position.set(x,0.95,z);scene.add(m);
+ const b=new THREE.Mesh(new THREE.CircleGeometry(0.4,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25}));
+ b.rotation.x=-Math.PI/2;b.position.set(x,0.06,z);b.scale.set(1,0.45,1);scene.add(b);
+ return {m,b,tex,x,z,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp*0.45,seed:i};
+});
+window.gambar2d=async n=>{const t=n/24,dt=1/24;
+ for(const w of warga){
+  if(n>0){w.x+=w.vx*dt;w.z+=w.vz*dt;
+   if(w.x<-19||w.x>19)w.vx*=-1; if(w.z<0.5||w.z>9.5)w.vz*=-1;
+   w.x=Math.max(-19,Math.min(19,w.x));w.z=Math.max(0.5,Math.min(9.5,w.z));
+   if(n%72===0){const a=acak(w.seed,n)*Math.PI*2,sp=0.7+acak(w.seed,n+1)*0.7;w.vx=Math.cos(a)*sp;w.vz=Math.sin(a)*sp*0.45}
+  }
+  const sudut=Math.abs(w.vx)>Math.abs(w.vz)*1.6?'samping':(w.vz>0?'depan':'belakang');
+  w.m.material.map=w.tex[sudut];w.m.material.needsUpdate=true;
+  w.m.scale.x=(sudut==='samping'&&w.vx<0)?-1:1;
+  w.m.position.set(w.x,0.95+Math.abs(Math.sin(t*7+w.seed))*0.05,w.z);
+  w.b.position.set(w.x,0.06,w.z);
+ }
+ applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),180);applyZoneVisibility(new THREE.Vector3(0,0,0),180);
+ const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
+ camera.position.set(0,3.4,25-t*0.7);camera.lookAt(0,1.3,2);camera.fov=46;camera.updateProjectionMatrix();
+ sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
+ renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
