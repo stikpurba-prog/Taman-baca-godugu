@@ -26,6 +26,8 @@ jobs:
       - run: sleep 2 && node uji-peta3d/render.js
       - run: node maps-godugu/render.js
       - run: node maps-godugu/buat-sprite-jalan.js
+      - run: python buat_lembar.py
+      - run: node maps-godugu/buat-sprite-lambai.js
       - run: node maps-godugu/buat-sprite-aksi.js
       - run: node maps-godugu/render-comingsoon.js
       - run: node maps-godugu/render-showcase.js
@@ -41,3 +43,4 @@ jobs:
             latar.svg
             uji-peta3d/*.mp4
             maps-godugu/*.mp4
+            maps-godugu/*.jpg
