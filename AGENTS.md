@@ -15,13 +15,34 @@ Untuk membuat adegan biasa **jangan ubah** `bangun.py` atau `animasi.py`, dan ja
 - Kanvas 1600 x 720. `x` = posisi kaki, 0 (kiri) sampai 1600 (kanan). Di luar itu = di luar layar.
 - Jarak antar karakter minimal 250 supaya tidak bertumpuk. Urutan di `pemain` = urutan lapisan.
 
+## Daftar karakter
+01–18 (perempuan): `01_kecil`–`04_kecil`, `05_sd`–`09_sd`, `10_muda`–`15_muda`, `16_tua`–`18_tua`.
+
+| karakter | siapa | pakaian |
+|---|---|---|
+| `19_kecil` | anak laki-laki kecil | kaos garis, celana pendek biru |
+| `20_kecil` | anak laki-laki kecil | koko toska, celana pendek cokelat |
+| `21_sd` | anak laki-laki SD | seragam putih, celana pendek merah, dasi |
+| `22_sd` | anak laki-laki SD, rambut ikal | seragam pramuka, celana panjang |
+| `23_muda` | pemuda, rambut jambul | kemeja batik, celana hitam |
+| `24_muda` | pemuda, belah tengah | koko putih, celana hitam |
+| `25_muda` | pemuda, rambut disisir ke belakang | kemeja hijau, sarung hijau |
+| `26_tua` | kakek, rambut putih, kumis, peci | koko krem, sarung marun |
+| `27_ibu` | ibu | daster bunga |
+| `28_ibu` | ibu berkerudung ungu | tunik hijau, rok panjang biru tua |
+| `29_ibu` | ibu bersanggul | kebaya toska, kain batik |
+
+Semua sudut dan aksi berlaku untuk 01–29 (`jalan` hanya sudut samping; `lambai` dan `geleng` hanya depan).
+Tampak belakang tidak punya ekspresi. Karakter bersarung atau berok panjang: saat jalan yang terlihat hanya betis.
+Contoh adegan karakter baru: `adegan/uji_baru.json`.
+
 ## Format
 | Kunci | Arti |
 |---|---|
 | `durasi` | detik, maksimal 60 |
 | `fps` | bawaan 24 |
 | `latar` | `true` = latar Taman Baca |
-| `pemain[].karakter` | `01_kecil`–`04_kecil`, `05_sd`–`09_sd`, `10_muda`–`15_muda`, `16_tua`–`18_tua` |
+| `pemain[].karakter` | lihat tabel Daftar karakter |
 | `pemain[].sudut` | `depan` (bawaan), `samping`, `belakang`, `pojok` |
 | `pemain[].x` | posisi awal |
 | `pemain[].balik` | `true` = dicerminkan (samping jadi menghadap kiri) |
