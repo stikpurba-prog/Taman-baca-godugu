@@ -14,6 +14,7 @@ jobs:
       - run: pip install playwright
       - run: playwright install --with-deps chromium
       - run: python bangun.py
+      - run: python jalan.py
       - uses: actions/upload-artifact@v7
         with:
           name: hasil-render
@@ -22,3 +23,4 @@ jobs:
             aset/
             animasi/
             latar.svg
+            uji-jalan.mp4
