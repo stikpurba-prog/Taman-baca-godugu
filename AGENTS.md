@@ -72,6 +72,34 @@ Contoh adegan karakter baru: `adegan/uji_baru.json` (19–29) dan `adegan/uji_pe
 | `senyum`, `sedih`, `marah`, `kaget` | depan, samping, pojok | ekspresi wajah; satu ekspresi per waktu |
 | `lompat` | semua | melompat di tempat |
 
+## Gerakan baru: duduk, bawa_buku, pegang_hp, menunjuk, tepuk_tangan
+Berlaku untuk semua karakter aktif (01–35). Cara pakainya sama dengan aksi lain.
+
+| nama | sudut | hasil |
+|---|---|---|
+| `duduk` | depan, samping | duduk di bangku kayu (bangku muncul sendiri). Bisa digabung `bicara`, `senyum`, dan aksi tangan |
+| `bawa_buku` | depan, samping | memegang buku di depan dada. Samping: bisa sambil `jalan` |
+| `pegang_hp` | depan, samping | melihat layar HP, kepala menunduk, jempol bergerak |
+| `menunjuk` | depan, samping | depan: ke samping, pilih `"arah": "kanan"` (bawaan) atau `"kiri"` menurut layar. Samping: ke arah hadap (`balik` untuk ke kiri) |
+| `tepuk_tangan` | depan | dua tangan bertepuk berulang |
+
+Contoh jalan bawa buku lalu duduk:
+```json
+{"karakter": "30_muda", "sudut": "samping",
+ "gerak": [{"t": 0, "x": -90}, {"t": 4, "x": 400}],
+ "aksi": [{"nama": "jalan", "mulai": 0, "selesai": 4},
+          {"nama": "bawa_buku", "mulai": 0, "selesai": 10},
+          {"nama": "duduk", "mulai": 4.3, "selesai": 10}]}
+```
+Aturan:
+- Aksi tangan (`bawa_buku`, `pegang_hp`, `menunjuk`, `tepuk_tangan`) hanya satu pada satu waktu, dan tidak bersamaan dengan `lambai`.
+- `jalan` selesai dulu, baru `duduk` mulai.
+- Bila `selesai` duduk sama dengan `durasi`, karakter tetap duduk sampai akhir. Bila lebih awal, ia berdiri lagi.
+- Bangku diletakkan di posisi `x` saat karakter duduk.
+- `duduk` tampak depan berpindah pose seketika; tampak samping bergerak halus.
+
+Contoh adegan: `adegan/uji_gerakan.json`.
+
 ## Kanal keyframe
 | kanal | sudut | arti |
 |---|---|---|
@@ -93,7 +121,7 @@ Napas dan kedip otomatis.
 Sekitar 120–180 piksel per detik. `jalan` ke kiri: pakai `"balik": true`.
 
 ## Keterbatasan (beri tahu pemilik kalau diminta)
-Belum ada putaran badan halus, atau suara.
+Belum ada putaran badan halus, atau suara. Gerakan baru belum tersedia untuk sudut `pojok` dan `belakang`; `tepuk_tangan` hanya depan.
 Ganti sudut = pakai karakter yang sama sebagai pemain lain di adegan berbeda.
 
 ## Batasan teknologi (berlaku kalau kamu diminta menulis atau mengubah kode)

@@ -259,6 +259,7 @@ def badan(c):
     g=max(0,K_-1)*7                      # tambahan tebal lengan
     atas,tipe=c['atasan'],c['bawah']; a=u(atas[1]); b=u(tipe[1]); o=''
     kaki=lambda x:x*(.5+.5*K_)
+    awal=len(o)
     # sepatu
     o+=M2(P(f'M7 -29 L{14+9*K_:.0f} -29 C{kaki(30)} -17 {kaki(48)} -16 {kaki(47)} -5 Q{kaki(47)} 1 {kaki(38)} 1 L6 1Z','#f8f6f0')+L(f'M8 -4 L{kaki(45):.0f} -4','#cfc8ba',2))
     paha=Hi; lutut=8+24*K_+max(0,K_-1.3)*40; betis=7+21*K_+max(0,K_-1.3)*20; dalam=max(3,9-6*(K_-1)*3)
@@ -271,6 +272,7 @@ def badan(c):
         o+=L('M0 -318 L0 -278','#000',1.3,.4)+M2(L(f'M{Wa} -308 Q{Wa-5} -291 14 -289','#000',1.3,.4))
     else:
         o+=M2(P(f'M4 -240 L{paha-6} -240 C{paha-10} -185 {lutut-4} -170 {lutut-3} -150 C{betis+3} -115 {betis-2} -70 {betis-4} -27 L11 -27 C10 -70 3 -115 7 -150 Q3 -190 4 -240Z',KU))
+    if c.get('rig_duduk'): o=o[:awal]+kaki_berdiri(o[awal:])
     # leher dan dada atas
     o+=P('M-13 -522 L13 -522 L15 -478 L19 -462 Q0 -450 -19 -462 L-15 -478Z',KU)+N('M-13 -510 Q0 -484 13 -510 L13 -496 Q0 -484 -13 -496Z','#d5a672',.55)
     # lengan
@@ -296,10 +298,11 @@ def badan(c):
         o+=dua_lengan(S_,P(d,a),(66+g/2+geser(-358),-358,13+g/2,a) if atas[0]=='panjang' else None)
     # rok / gaun menutup bagian atas kaki
     if tipe[0] in ('rok','rokpanjang'):
-        bw=Hi+26
+        awal_rok=len(o); bw=Hi+26
         yr=-172 if tipe[0]=='rok' else -48
         o+=P(sym((0,-332),[('L',[(Wa+4,-332)]),('C',[(Hi+4,-305),(bw-6,-240),(bw,yr)]),('Q',[(bw*.5,yr+12),(0,yr+9)])]),b)
         o+=M2(L(f'M{Wa*.5} -322 Q{bw*.4} -260 {bw*.55} {yr+4}','#000',1.6,.25))+L(f'M{-Wa-4} -326 Q0 -320 {Wa+4} -326','#000',3,.3)
+        if c.get('rig_duduk'): o=o[:awal_rok]+kaki_berdiri(o[awal_rok:])
     # hiasan
     for h in c.get('aksen',[]):
         if h=='kemeja': o+=M2(P('M0 -450 L18 -477 L28 -462 L9 -440Z','#eaf6ff'))+''.join(E(0,y,3,3,'#fff',2) for y in (-420,-395,-370,-345))+L('M0 -445 L0 -318','#000',1.3,.3)
@@ -596,7 +599,9 @@ def badan_samping(c):
     else: o+=P(bdn,a)
     if tipe in ('rok','rokpanjang'):
         yr=-172 if tipe=='rok' else -48; bw=Hd+20
-        o+=P(f'M{-D*.8} -332 L{D*.85} -332 C{Hd} -300 {bw-6} -230 {bw} {yr} Q0 {yr+10} {-bw} {yr} C{-bw+4} -240 {-Hd-4} -300 {-D*.8} -332Z',b)
+        rok=P(f'M{-D*.8} -332 L{D*.85} -332 C{Hd} -300 {bw-6} -230 {bw} {yr} Q0 {yr+10} {-bw} {yr} C{-bw+4} -240 {-Hd-4} -300 {-D*.8} -332Z',b)
+        if c.get('rig_duduk'): rok=kaki_berdiri(rok)+rok_duduk_samping(D,T,b,tipe=='rokpanjang')
+        o+=rok
     if 'sabuk' in c['aksen']: o+=P(f'M{-D*.78} -366 L{D*.8} -366 L{D*.82} -354 L{-D*.78} -354Z',u('cokelat'))
     if 'ransel' in c['aksen']:
         o+=P(f'M{-D+4} -450 C{-D-36} -450 {-D-40} -370 {-D-30} -330 Q{-D-14} -320 {-D+6} -334Z',u('toska'))+P('M-10 -462 Q10 -440 4 -400 L-12 -380 L-6 -400 Q0 -438 -18 -458Z',u('toska'))
@@ -610,7 +615,8 @@ def badan_samping(c):
         else: baju_+=P(f'M-4 -464 C{-20-g} -458 {-19-g} -400 -15 -340 L-9 -274 L11 -274 C13 -320 {18+g} -380 {17+g} -430 C{15+g} -455 8 -464 -4 -464Z',a)
     pj=jn=='panjang'
     return o+sendi('lengan',0,-444,bersiku('siku',0,-358,11+g/2,KU,kulit_)
-                   +(bersiku('siku',0,-358,15+g/2,a,baju_) if pj else baju_))
+                   +(bersiku('siku',0,-358,15+g/2,a,baju_) if pj else baju_)
+                   +(sendi('siku',0,-358,c['barang']) if c.get('barang') else ''))
 
 def samping(c):
     anting=E(-9,44,3.5,3.5,'#f4e3a8',2) if c.get('anting') else ''
@@ -720,6 +726,7 @@ def tubuh_baru(c,belakang_=False):
     bd=badan(c2)
     leher=P(LEHER,KU)
     pre=celana_pendek(c) if c['bawah'][0]=='pendekc' else ''
+    if pre and c.get('rig_duduk'): pre=kaki_berdiri(pre)
     if c.get('pria'):
         bd=bd.replace(leher,pre+P('M-17 -522 L17 -522 L19 -478 L23 -462 Q0 -450 -23 -462 L-19 -478Z',KU),1)
     return bd
@@ -927,6 +934,143 @@ def samping_baru(c):
 def _pilih(lama,baru): return lambda c: baru(c) if c.get('baru') else lama(c)
 depan,samping,belakang,pojok=(_pilih(depan,depan_baru),_pilih(samping,samping_baru),
                               _pilih(belakang,belakang_baru),_pilih(pojok,pojok_baru))
+
+# =================================================================
+#  GERAKAN TAMBAHAN: duduk, bawa_buku, pegang_hp, menunjuk, tepuk_tangan
+#  Dipakai animasi.py lewat rig(); gambar tanpa gerakan ini tidak berubah.
+# =================================================================
+def kaki_berdiri(isi): return f'<g data-kaki="berdiri">{isi}</g>'
+def kaki_duduk(isi): return f'<g data-kaki="duduk" opacity="0">{isi}</g>'
+
+def rok_duduk_samping(D,T,b,panjang):
+    atas=-310-T-12; bawah=-310+T+8
+    if panjang:   # pangkuan lalu jatuh menutup tulang kering
+        d=(f'M{-D*.8} -332 C40 {atas-4} 110 {atas} 156 {atas+4} Q184 {atas+8} 182 -300 L180 -186 Q156 -178 132 -186 '
+           f'L130 {bawah} C90 {bawah+6} 20 {bawah+6} {-D*.8} {bawah-4} Q{-D-6} -310 {-D*.8} -332Z')
+    else:
+        d=f'M{-D*.8} -332 C40 {atas-4} 110 {atas} 150 {atas+4} L152 {bawah} C90 {bawah+6} 20 {bawah+6} {-D*.8} {bawah-4} Q{-D-6} -310 {-D*.8} -332Z'
+    return kaki_duduk(P(d,b)+L(f'M0 -322 Q70 {atas+14} 140 {atas+18}','#000',1.5,.25))
+
+def kaki_duduk_depan(c):
+    Wa,Hi,K=c['badan'][1:]; tipe=c['bawah'][0]; b=u(c['bawah'][1]); w=12+13*K
+    def sepatu(): return M2(P(f'M7 -164 L{14+9*K:.0f} -164 C{30*(.5+.5*K):.0f} -152 {48*(.5+.5*K):.0f} -151 {47*(.5+.5*K):.0f} -140 Q{47*(.5+.5*K):.0f} -134 {38*(.5+.5*K):.0f} -134 L6 -134Z','#f8f6f0'))
+    def tulang(f,lebar): return M2(P(f'M6 -270 L{6+lebar:.0f} -270 C{9+lebar:.0f} -230 {3+lebar*.8:.0f} -200 {4+lebar*.7:.0f} -160 L9 -160 Q4 -215 6 -270Z',f))
+    def paha(f): return M2(P(f'M1 -332 L{Wa+4} -332 C{Hi+14} -310 {Hi+16} -275 {Hi+8} -262 Q{Hi*.55+6} -244 8 -262 L1 -292Z',f))
+    if tipe in ('celana','lebar'): isi=tulang(b,w+(8 if tipe=='lebar' else 0))+sepatu()+paha(b)
+    elif tipe in ('pendek','pendekc'): isi=tulang(KU,w*.85)+sepatu()+paha(b)
+    else:
+        yr=-176 if tipe=='rokpanjang' else -238; bw=Hi+14
+        isi=tulang(KU,w*.8)+sepatu()+P(sym((0,-332),[('L',[(Wa+4,-332)]),('C',[(Hi+18,-312),(Hi+20,-270),(bw,yr)]),('Q',[(bw*.5,yr+10),(0,yr+6)])]),b)\
+            +M2(L(f'M6 -286 Q{Hi*.6} -258 {Hi+8} -276','#000',1.6,.3))
+    return kaki_duduk(isi)
+
+# ---------- tangan dan benda ----------
+def _isi(nama,c):
+    n=c[nama][1]
+    return f'url(#{n})' if n.startswith('p_') else u(n)
+
+def _ruas(p,q,r1,r2,f):
+    (x1,y1),(x2,y2)=p,q; d=math.hypot(x2-x1,y2-y1) or 1; nx,ny=-(y2-y1)/d,(x2-x1)/d
+    return P(f'M{x1+nx*r1:.1f} {y1+ny*r1:.1f} L{x2+nx*r2:.1f} {y2+ny*r2:.1f} A{r2} {r2} 0 0 0 {x2-nx*r2:.1f} {y2-ny*r2:.1f} '
+             f'L{x1-nx*r1:.1f} {y1-ny*r1:.1f} A{r1} {r1} 0 0 0 {x1+nx*r1:.1f} {y1+ny*r1:.1f}Z',f)
+
+def lengan_atas(c,sh,el):
+    jn=c['atasan'][0]; g=max(0,c['badan'][3]-1)*4
+    if jn=='panjang': return _ruas(sh,el,14+g,11+g,_isi('atasan',c))
+    o=_ruas(sh,el,11+g,9+g,KU)
+    if jn=='pendek' or jn not in ('tanktop',):
+        o+=_ruas(sh,((sh[0]+el[0])/2,(sh[1]+el[1])/2),14+g,12+g,_isi('atasan',c))
+    return o
+
+def lengan_bawah(c,el,wr):
+    g=max(0,c['badan'][3]-1)*3
+    if c['atasan'][0]=='panjang':
+        m=(el[0]+(wr[0]-el[0])*.9,el[1]+(wr[1]-el[1])*.9)
+        return _ruas(m,wr,6.5+g,6.5+g,KU)+_ruas(el,m,11+g,9+g,_isi('atasan',c))
+    return _ruas(el,wr,9.5+g,6.5+g,KU)
+
+def telapak(x,y,putar=0,kepal=True):
+    d='M-9 -9 Q0 -14 9 -9 Q14 2 8 11 Q0 15 -8 11 Q-14 2 -9 -9Z' if kepal else 'M-8 12 L-9 -6 Q-8 -22 0 -24 Q9 -22 9 -8 L13 -2 Q14 4 8 5 L7 12Z'
+    garis='M-5 3 h10 M-5 -3 h10' if kepal else 'M-3 -19 V-4 M3 -19 V-4'
+    return f'<g transform="translate({x} {y}) rotate({putar})">'+P(d,KU)+L(garis,'#bd8a5c',1.2)+'</g>'
+
+def jempol(x,y,putar):
+    return (f'<g transform="translate({x} {y}) rotate({putar})"><g data-jempol="1">'
+            +P('M-4 6 Q-6 -8 -1 -18 Q4 -22 6 -16 Q7 -4 5 6Z',KU)+'</g></g>')
+
+def buku(x,y,w,h):
+    return (R(x-w/2+4,y-h/2+3,w,h,'#f4efdf',3,f'stroke="{T}" stroke-width="1.4"')+R(x-w/2,y-h/2,w,h,'#b23a34',3,f'stroke="{T}" stroke-width="1.6"')
+            +R(x-w/2,y-h/2,7,h,'#7f2621')+R(x-w/2+13,y-h/2+10,w-20,13,'#f4e3a8',2)+L(f'M{x-w/2+15} {y+8} h{w-24} M{x-w/2+15} {y+16} h{w-30}','#f4e3a8',2,.7))
+
+def pose_depan(c):
+    'kembalikan (lapisan_badan, lapisan_depan) untuk gerakan tangan tampak depan'
+    S_=c['badan'][0]; belakang_=''; depan_=''
+    sh=(S_-14,-440); m=lambda p:(-p[0],p[1])
+    def bungkus_(nama,isi): return f'<g data-prop="{nama}" opacity="0">{isi}</g>'
+    def cer(isi): return f'<g transform="scale(-1 1)">{isi}</g>'
+    # bawa_buku
+    el=(S_+8,-362); wr=(34,-362)
+    a=lengan_atas(c,sh,el); belakang_+=bungkus_('bawa_buku',a+cer(a))
+    t=lengan_bawah(c,el,wr); jari=telapak(31,-362,-15)
+    depan_+=bungkus_('bawa_buku',buku(0,-376,64,80)+t+cer(t)+jari+cer(jari))
+    # pegang_hp
+    el=(S_+8,-360); wr=(20,-364)
+    a=lengan_atas(c,sh,el); belakang_+=bungkus_('pegang_hp',a)
+    hp=(R(-15,-412,30,54,'#22252e',6,f'stroke="{T}" stroke-width="1.6"')+R(-11,-407,9,9,'#4a5060',2)+E(-6.5,-402.5,2,2,'#9cc4e4'))
+    depan_+=bungkus_('pegang_hp',lengan_bawah(c,el,wr)+telapak(11,-364,-20)+hp+jempol(13,-370,-55))
+    # menunjuk ke samping (kanan / kiri layar)
+    el=(S_-14,-354); wr=(S_-14,-262)
+    lurus=(lengan_atas(c,sh,el)+lengan_bawah(c,el,wr)
+           +P(f'M{S_-18} -256 L{S_-17} -222 Q{S_-14} -217 {S_-11} -222 L{S_-10} -256Z',KU)+telapak(S_-14,-254))
+    satu=f'<g data-tunjuk="{sh[0]} {sh[1]}">{lurus}</g>'
+    belakang_+=bungkus_('menunjuk_kanan',satu)+bungkus_('menunjuk_kiri',cer(satu))
+    # tepuk_tangan
+    el=(S_+8,-364); wr=(13,-390)
+    a=lengan_atas(c,sh,el); belakang_+=bungkus_('tepuk_tangan',a+cer(a))
+    t=f'<g data-tepuk="{el[0]} {el[1]}">'+lengan_bawah(c,el,wr)+telapak(10,-400,-8,False)+'</g>'
+    kilat=f'<g data-kilat="1" opacity="0">'+L('M-14 -438 l-8 -10 M0 -442 v-13 M14 -438 l8 -10','#f4e3a8',4)+'</g>'
+    depan_+=bungkus_('tepuk_tangan',t+cer(t)+kilat)
+    return belakang_,depan_
+
+# sudut lengan tampak samping: (bahu, siku) derajat, + = ke depan
+LENGAN_SAMPING={'bawa_buku':(-18,128),'pegang_hp':(-15,115),'menunjuk':(82,4)}
+def barang_samping(c):
+    a,b_=LENGAN_SAMPING['bawa_buku']
+    o=(f'<g data-prop="bawa_buku" opacity="0"><g transform="rotate({a+b_} 3 -262)">'
+       +buku(-6,-276,38,74)+telapak(1,-260,-12)+'</g></g>')
+    a,b_=LENGAN_SAMPING['pegang_hp']
+    o+=(f'<g data-prop="pegang_hp" opacity="0"><g transform="rotate({a+b_} 3 -262)">'
+        +f'<g transform="rotate(-18 6 -276)">'+R(2,-304,11,50,'#22252e',4,f'stroke="{T}" stroke-width="1.6"')+L('M3 -300 v42','#9cc4e4',2)+'</g>'
+        +telapak(4,-260)+jempol(-1,-262,18)+'</g></g>')
+    o+=(f'<g data-prop="menunjuk" opacity="0">'+P('M-2 -254 L-1 -220 Q2 -215 6 -220 L7 -254Z',KU)+telapak(1,-258)+'</g>')
+    return o
+
+def _motif_warna(isi):
+    'benda/lengan tambahan memakai motif yang sama dengan bajunya'
+    for n in ('sarung3','sarung2','flanel','batik3','sarung','batik2','batik','daster','kebaya','garis','merah'):
+        isi=isi.replace(f'url(#w_p_{n})',f'url(#p_{n})')
+    return isi
+
+def rig(c,sudut,duduk=False,tangan=False):
+    'SVG satu karakter, dengan bagian tambahan bila adegan memakai gerakan baru'
+    if not (duduk or tangan): return SUDUT[sudut](c)
+    c2=dict(c)
+    if duduk: c2['rig_duduk']=True
+    if tangan and sudut=='samping': c2['barang']=barang_samping(c)
+    svg=SUDUT[sudut](c2)
+    if sudut=='depan':
+        kx,ky,_=UKURAN[c['grup']]
+        sk=lambda isi:f'<g transform="scale({kx} {ky})">{_motif_warna(isi)}</g>'
+        if duduk:
+            awal=f'<g id="badan"><g transform="scale({kx} {ky})">'; assert awal in svg
+            svg=svg.replace(awal,awal+_motif_warna(kaki_duduk_depan(c)),1)
+        if tangan:
+            bel,dep=pose_depan(c)
+            batas='</g></g><g id="kepala">'; assert batas in svg
+            svg=svg.replace(batas,'</g>'+sk(bel)+batas[4:],1)
+            assert svg.endswith('</g>')
+            svg=svg[:-4]+sk(dep)+'</g>'
+    return svg
 
 CSS='''<style>
 .kepala{animation:napas 3s ease-in-out infinite}

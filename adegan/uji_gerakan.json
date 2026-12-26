@@ -1,0 +1,21 @@
+{
+  "durasi": 10,
+  "fps": 24,
+  "latar": true,
+  "pemain": [
+    {"karakter": "30_muda", "sudut": "samping",
+     "gerak": [{"t": 0, "x": -90}, {"t": 4, "x": 400}],
+     "aksi": [{"nama": "jalan", "mulai": 0, "selesai": 4},
+              {"nama": "bawa_buku", "mulai": 0, "selesai": 10},
+              {"nama": "duduk", "mulai": 4.3, "selesai": 10},
+              {"nama": "senyum", "mulai": 5.5, "selesai": 10},
+              {"nama": "bicara", "mulai": 6.5, "selesai": 8.5}]},
+    {"karakter": "27_ibu", "x": 900,
+     "aksi": [{"nama": "pegang_hp", "mulai": 0.5, "selesai": 5},
+              {"nama": "menunjuk", "mulai": 5.5, "selesai": 8.5, "arah": "kiri"},
+              {"nama": "bicara", "mulai": 5.8, "selesai": 8}]},
+    {"karakter": "19_kecil", "x": 1280,
+     "aksi": [{"nama": "senyum", "mulai": 6, "selesai": 10},
+              {"nama": "tepuk_tangan", "mulai": 6.5, "selesai": 9.5}]}
+  ]
+}
