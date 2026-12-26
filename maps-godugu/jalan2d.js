@@ -31,5 +31,5 @@ function buatJalan2D(THREE, scene, o) {
     gambar.lookAt(camera.position.x, 0.95, camera.position.z);
     bayang.position.set(pos.x, 0.06, pos.z);
   }
-  return { posisi: pos, update };
+  return { posisi: pos, update, get arah() { return arah; } };
 }
