@@ -10,37 +10,25 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v6
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
       - run: pip install playwright
-      - run: playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
-      - run: python bangun.py
-      - run: python animasi.py
-      - run: npm install playwright three
+      - run: npm init -y && npm install playwright three@0.160.0
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: unzip -o "Paket maps asli Godugu.zip"
-      - run: node uji-peta3d/buat-sprite.js
-      - run: python3 -m http.server 8765 &
-      - run: sleep 2 && node uji-peta3d/render.js
-      - run: node maps-godugu/render.js
-      - run: node maps-godugu/buat-sprite-jalan.js
       - run: python buat_lembar.py
       - run: node maps-godugu/buat-sprite-lambai.js
-      - run: node maps-godugu/buat-sprite-aksi.js
+      - run: node maps-godugu/buat-sprite-jalan.js
+      - run: python3 -m http.server 8765 &
+      - run: sleep 2
       - run: node maps-godugu/render-comingsoon.js
-      - run: node maps-godugu/render-showcase.js
       - run: node maps-godugu/render-keliling.js
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: hasil-render
           path: |
-            video/
-            png/
-            aset/
-            animasi/
-            latar.svg
-            uji-peta3d/*.mp4
             maps-godugu/*.mp4
             maps-godugu/*.jpg
