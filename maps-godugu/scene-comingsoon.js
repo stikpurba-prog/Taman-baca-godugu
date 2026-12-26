@@ -1206,3 +1206,17 @@ camera.position.set(x+2,2.6,13);camera.lookAt(x,1.0,0);camera.fov=46;camera.upda
 sun.position.set(x+85,150,48);sun.target.position.set(x,0,0);sun.target.updateMatrixWorld();
 const jd=document.getElementById('judul');if(jd){jd.style.opacity=String(Math.max(0,Math.min(1,(t-3.5)/1.2)))}renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
 window.siap2d=()=>window.ready===true;
+
+// ===== Semua 28 karakter aktif berbaris =====
+const SEMUA=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
+const baris=[];
+SEMUA.forEach((id,i)=>{const t=tl.load(`../png/${id}/depan.png`);t.colorSpace=THREE.SRGBColorSpace;
+const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
+const row=i<14?0:1,col=i%14;m.position.set(-13+col*2,0.95,6.5-row*3);scene.add(m);baris.push(m)});
+const gambarLama=window.gambar2d;
+window.gambar2d=async n=>{const t=n/24;baris.forEach((m,i)=>{m.position.y=0.95+Math.abs(Math.sin(t*3+i))*0.08});
+applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),180);applyZoneVisibility(new THREE.Vector3(0,0,0),180);
+const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
+camera.position.set(0,3.2,24-t*0.8);camera.lookAt(0,1.4,0);camera.fov=46;camera.updateProjectionMatrix();
+sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
+renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
