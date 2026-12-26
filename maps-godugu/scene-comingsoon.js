@@ -1207,22 +1207,25 @@ sun.position.set(x+85,150,48);sun.target.position.set(x,0,0);sun.target.updateMa
 const jd=document.getElementById('judul');if(jd){jd.style.opacity=String(Math.max(0,Math.min(1,(t-3.5)/1.2)))}renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
 window.siap2d=()=>window.ready===true;
 
-// ===== 28 karakter lambai 3 baris depan rumah, satu loop posisi =====
-const AKTIF=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
-const POSISI=AKTIF.map((id,i)=>{const baris=Math.floor(i/10),kolom=i%10;return [id,-22.5+kolom*5,9-baris*4.5]});
+// ===== 28 karakter lambai 3 baris setengah lingkaran depan balai, anak depan =====
+const AKTIF=['01_kecil','03_kecil','19_kecil','20_kecil','05_sd','07_sd','09_sd','21_sd','22_sd','10_muda','12_muda','14_muda','15_muda','23_muda','24_muda','25_muda','30_muda','31_muda','32_muda','27_ibu','28_ibu','29_ibu','16_tua','18_tua','26_tua','33_bapak','34_bapak','35_bapak'];
+const BARIS=[9,9,10];
+const POSISI=[];let idx=0;
+BARIS.forEach((jumlah,baris)=>{for(let k=0;k<jumlah;k++){const sudut=-1.05+(k/(jumlah-1))*2.1,r=13+baris*4.5;
+ POSISI.push([AKTIF[idx++],Math.sin(sudut)*r,4+Math.cos(sudut)*r*0.55])}});
 const warga=POSISI.map(([id,x,z],i)=>{
  const texs=[];for(let n=0;n<24;n++){const t=tl.load(`sprite-lambai/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
- const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
- m.position.set(x,1.9,z);scene.add(m);
- const b=new THREE.Mesh(new THREE.CircleGeometry(0.8,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.25}));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,4.5),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
+ m.position.set(x,2.25,z);scene.add(m);
+ const b=new THREE.Mesh(new THREE.CircleGeometry(0.95,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.32}));
  b.rotation.x=-Math.PI/2;b.position.set(x,0.06,z);b.scale.set(1,0.45,1);scene.add(b);
  return {m,texs,fase:i*3};
 });
 window.gambar2d=async n=>{const t=n/24;
- for(const w of warga){w.m.material.map=w.texs[(n+w.fase)%24];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,1.9,camera.position.z)}
+ for(const w of warga){w.m.material.map=w.texs[(n+w.fase)%24];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,2.25,camera.position.z)}
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),160);applyZoneVisibility(new THREE.Vector3(0,0,0),160);
  const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-3)/1.5)));
- const sudut=-0.7+(t/15)*1.4;
- camera.position.set(Math.sin(sudut)*38,9,Math.cos(sudut)*38+4);camera.lookAt(0,2,2);camera.fov=46;camera.updateProjectionMatrix();
+ const sudut=-1.05+(t/15)*2.1;
+ camera.position.set(Math.sin(sudut)*30,7,Math.cos(sudut)*30+6);camera.lookAt(0,2.2,2);camera.fov=46;camera.updateProjectionMatrix();
  sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
  renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
