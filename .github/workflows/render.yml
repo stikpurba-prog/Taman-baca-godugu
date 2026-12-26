@@ -12,16 +12,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python bangun.py
-      - run: python jalan.py
+      - run: python animasi.py
       - uses: actions/upload-artifact@v7
         with:
           name: hasil-render
           path: |
+            video/
             png/
             aset/
             animasi/
             latar.svg
-            uji-jalan.mp4
