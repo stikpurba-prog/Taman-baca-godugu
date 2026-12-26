@@ -2,7 +2,7 @@
 import math, os, subprocess
 import bangun as B
 from playwright.sync_api import sync_playwright
-c=[x for x in B.KAR if x['id']==14][0]
+c=[x for x in B.KAR if x['id']=='14'][0]
 svg=B.berkas(B.samping(c))
 os.makedirs('frames-jalan',exist_ok=True)
 with sync_playwright() as pw:
