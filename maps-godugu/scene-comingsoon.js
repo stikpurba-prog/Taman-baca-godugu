@@ -1210,7 +1210,7 @@ window.siap2d=()=>window.ready===true;
 // ===== Semua 28 karakter lambai di rumah masing-masing =====
 const SEMUA=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
 const warga=SEMUA.map((id,i)=>{
- const texs=[];for(let n=0;n<24;n++){const t=tl.load(`sprite-lambai/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
+ const texs=[];for(let n=0;n<48;n++){const t=tl.load(`sprite-aksi/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
  const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
  const barat=i<14,idx=i%14,x=barat?-63:63,z=-58+idx*9;
  m.position.set(x,0.95,z);scene.add(m);
@@ -1219,7 +1219,7 @@ const warga=SEMUA.map((id,i)=>{
  return {m,texs,seed:i};
 });
 window.gambar2d=async n=>{const t=n/24;
- for(const w of warga){w.m.material.map=w.texs[(n+w.seed*3)%24];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,0.95,camera.position.z)}
+ for(const w of warga){w.m.material.map=w.texs[(n+w.seed*3)%48];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,0.95,camera.position.z)}
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),260);applyZoneVisibility(new THREE.Vector3(0,0,0),260);
  const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
  camera.position.set(0,34-t*2,118-t*6);camera.lookAt(0,1,0);camera.fov=46;camera.updateProjectionMatrix();
