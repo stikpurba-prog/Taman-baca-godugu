@@ -1,0 +1,19 @@
+{
+  "durasi": 9,
+  "fps": 24,
+  "latar": true,
+  "pemain": [
+    {"karakter": "30_muda", "sudut": "samping",
+     "gerak": [{"t": 0, "x": -90}, {"t": 4.5, "x": 450}],
+     "aksi": [{"nama": "jalan", "mulai": 0, "selesai": 4.5},
+              {"nama": "senyum", "mulai": 5, "selesai": 9}]},
+    {"karakter": "33_bapak", "x": 850,
+     "aksi": [{"nama": "senyum", "mulai": 1.5, "selesai": 4.4},
+              {"nama": "lambai", "mulai": 1.5, "selesai": 4.5},
+              {"nama": "bicara", "mulai": 4.5, "selesai": 7.5},
+              {"nama": "angguk", "mulai": 7.6, "selesai": 9}]},
+    {"karakter": "32_muda", "x": 1250,
+     "aksi": [{"nama": "senyum", "mulai": 5, "selesai": 9},
+              {"nama": "lompat", "mulai": 5.5, "selesai": 8}]}
+  ]
+}

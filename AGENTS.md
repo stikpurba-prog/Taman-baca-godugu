@@ -15,7 +15,7 @@ Untuk membuat adegan biasa **jangan ubah** `bangun.py` atau `animasi.py`, dan ja
 ## Karakter perempuan yang dipakai (keputusan pemilik 2026-12-26)
 Perempuan dikurangi jadi 11 saja: `01_kecil`, `03_kecil`, `05_sd`, `07_sd`, `09_sd`, `10_muda`, `12_muda`, `14_muda`, `15_muda`, `16_tua`, `18_tua`.
 Jangan pakai `02_kecil`, `04_kecil`, `06_sd`, `08_sd`, `11_muda`, `13_muda`, `17_tua` di adegan baru.
-Kode lama tidak dihapus supaya nomor karakter laki-laki dan ibu-ibu (19-29) tidak berubah. Total karakter aktif 22.
+Kode lama tidak dihapus supaya nomor karakter laki-laki dan ibu-ibu (19-29) tidak berubah. Total karakter aktif 28 (22 lama + 6 baru nomor 30–35).
 
 ## Panggung
 - Kanvas 1600 x 720. `x` = posisi kaki, 0 (kiri) sampai 1600 (kanan). Di luar itu = di luar layar.
@@ -37,10 +37,16 @@ Kode lama tidak dihapus supaya nomor karakter laki-laki dan ibu-ibu (19-29) tida
 | `27_ibu` | ibu | daster bunga |
 | `28_ibu` | ibu berkerudung ungu | tunik hijau, rok panjang biru tua |
 | `29_ibu` | ibu bersanggul | kebaya toska, kain batik |
+| `30_muda` | pemuda (Andi) | kaos kuning, celana jeans |
+| `31_muda` | pemuda (Rizky) | kemeja flanel merah, celana hitam |
+| `32_muda` | pemuda (Dimas), topi toska | jaket biru tua, celana abu |
+| `33_bapak` | bapak (Pak Slamet), kumis | kemeja biru muda, sarung biru |
+| `34_bapak` | bapak (Pak Budi), agak botak | kaos garis, celana pendek krem |
+| `35_bapak` | bapak (Pak Harjo), peci, kumis | batik biru, celana hitam |
 
-Semua sudut dan aksi berlaku untuk 01–29 (`jalan` hanya sudut samping; `lambai` dan `geleng` hanya depan).
+Semua sudut dan aksi berlaku untuk 01–35 (`jalan` hanya sudut samping; `lambai` dan `geleng` hanya depan).
 Tampak belakang tidak punya ekspresi. Karakter bersarung atau berok panjang: saat jalan yang terlihat hanya betis.
-Contoh adegan karakter baru: `adegan/uji_baru.json`.
+Contoh adegan karakter baru: `adegan/uji_baru.json` (19–29) dan `adegan/uji_pemuda_bapak.json` (30–35).
 
 ## Format
 | Kunci | Arti |

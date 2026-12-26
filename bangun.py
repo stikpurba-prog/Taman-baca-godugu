@@ -635,6 +635,7 @@ def depan(c):
 #  Semua gambar baru ada di bagian ini, supaya 01-18 tidak berubah.
 # =================================================================
 UKURAN['ibu']=(.97,.95,.97)
+UKURAN['bapak']=(.99,.98,.97)
 
 def pria(grup,bentuk,gaya,wr,baju,bawah,aksen=(),mata='almond',alis='tebal',hidung='tegas',b=(68,46,46,1.2),**k):
     c=buat(grup,bentuk,GY(20),wr,baju,bawah,aksen,mata=mata,alis=alis,hidung=hidung,bibir=(13,6),b=b)
@@ -663,6 +664,14 @@ BARU=[
  ibu('bulat',GY(92,'samping',o=(5,60),u='masuk',samping=True),'r_hitam',PD('p_daster'),SR('p_daster'),['daster']),
  ibu('oval',GY(60,''),'r_hitam',LG('sage'),SR('navy'),['kerudung'],jilbab='ungu'),
  ibu('hati',GY(60,''),'r_tua',LG('p_kebaya'),SR('p_batik2'),['kebaya'],sanggul=True),
+ # --- 30-32 pemuda tambahan
+ pria('muda','lonjong','crop','r_cokelat',PD('mustard'),('celana','jeans'),mata='bulat',alis='lurus',b=(68,45,45,1.2)),
+ pria('muda','persegi','samping','r_hitam',LG('p_flanel'),('celana','hitam'),['kancing'],b=(72,48,48,1.25)),
+ pria('muda','oval','cepak','r_hitam',LG('navy'),('celana','abu'),['jaketp'],alis='lurus',b=(73,48,48,1.25),topi='toska'),
+ # --- 33-35 bapak-bapak
+ pria('bapak','persegi','samping','r_hitam',PD('birumuda'),SR('p_sarung3'),['kancing'],b=(75,56,54,1.25),kumis=True,warna_kumis='#2a1a16'),
+ pria('bapak','bulat','botak','r_hitam',PD('p_garis'),('pendekc','khaki'),mata='bulat',alis='lurus',hidung='lebar',b=(76,62,58,1.35)),
+ pria('bapak','oval','cepak','r_hitam',LG('p_batik3'),('celana','hitam'),['kancing'],b=(74,56,53,1.3),peci=True,kumis=True,warna_kumis='#4a3a38'),
 ]
 for i,c in enumerate(BARU):
     c['id']=f'{len(KAR)+1:02d}'; g=c['grup']; w=BENTUK[c['bentuk']]
@@ -670,10 +679,10 @@ for i,c in enumerate(BARU):
         t=.25 if g=='kecil' else .12
         w=tuple(a*(1-t)+b_*t for a,b_ in zip(w,(56,62,50,18,60)))
     if c.get('pria'):    # rahang lebih lebar dan tegas
-        t=1 if g in ('muda','tua') else .4
+        t=1 if g in ('muda','tua','bapak') else .4
         w=(w[0],w[1],w[2]+9*t,w[3]+9*t,w[4])
     c['wajah']=tuple(round(v) for v in w)
-    c['mata']=(c['mata0'],{'kecil':1.1,'sd':1.03,'muda':.93,'tua':.86,'ibu':.98}[g],24 if c['wajah'][1]<60 else 26)
+    c['mata']=(c['mata0'],{'kecil':1.1,'sd':1.03,'muda':.93,'tua':.86,'ibu':.98,'bapak':.9}[g],24 if c['wajah'][1]<60 else 26)
     c['badan']=c['bdn']
     if c.get('pria'): c['dada']=c['bdn'][1]*.5+12      # dada rata di tampak samping
     KAR.append(c)
@@ -688,10 +697,14 @@ MOTIF=('<defs>'+_kotak('p_sarung','#2f6b4f','#163b2b','#d9c58a')+_kotak('p_sarun
        +_batik('p_batik','#5a3418','#d8b072','#2a170a')+_batik('p_batik2','#3a2414','#b98a4c','#e8d3a4')
        +_bunga('p_daster','#c4536b','#ffe2c8','#f2b640')+_bunga('p_kebaya','#2f7f7a','#bfe3d6','#f4e3a8')
        +_pola('p_garis',20,14,R(0,0,20,14,'#d8553f')+R(0,0,20,5,'#f6e7c8'))+G('p_merah',[(0,'#9c2326'),(.4,'#d43a3c'),(1,'#85191d')])+'</defs>')
+# motif karakter 30-35: hanya disisipkan bila dipakai, agar SVG lama tidak berubah
+MOTIF_BARU={'p_batik3':_batik('p_batik3','#1f3358','#c9a45c','#f1ddb0'),'p_flanel':_kotak('p_flanel','#b23a34','#2b1c24','#e9d7b0'),
+            'p_sarung3':_kotak('p_sarung3','#2c4a7c','#14233f','#c9d3e6')}
 def motif(isi):
-    for n in ('sarung2','sarung','batik2','batik','daster','kebaya','garis','merah'):
+    for n in ('sarung3','sarung2','flanel','batik3','sarung','batik2','batik','daster','kebaya','garis','merah'):
         isi=isi.replace(f'url(#w_p_{n})',f'url(#p_{n})')
-    return isi
+    tambah=''.join(v for k,v in MOTIF_BARU.items() if f'url(#{k})' in isi)
+    return '<defs>'+tambah+'</defs>'+isi if tambah else isi
 
 # ---------- badan ----------
 LEHER='M-13 -522 L13 -522 L15 -478 L19 -462 Q0 -450 -19 -462 L-15 -478Z'
@@ -722,6 +735,10 @@ def hiasan_baju(c):
     if 'kebaya' in a:
         o+=(P('M-20 -470 L0 -408 L20 -470 Q0 -455 -20 -470Z',KU)+P('M-13 -438 L13 -438 L0 -408Z','#f4e3a8')
             +M2(L('M20 -470 L3 -402 L6 -325','#f4e3a8',3))+''.join(E(0,y,5,5,'#e8c255',2) for y in (-398,-376,-354)))
+    if 'jaketp' in a:
+        j=u(c['atasan'][1])
+        o+=(P('M-15 -470 Q0 -462 15 -470 L9 -316 L-9 -316Z',u('putihb'))
+            +M2(P('M15 -476 L35 -460 L26 -436 L12 -424Z',j)+L('M13 -424 L9 -318','#d9d9de',2)+L('M25 -374 L40 -354','#000',1.6,.45)))
     return o
 
 def dasi_baru(c,bd):
@@ -739,7 +756,8 @@ def wajah_baru(c):
         m=m.replace('#a87050','#a86a52').replace('#c4906c','#c08466')
     if c['grup']=='tua': m=muka_tua(c,m)
     if c['grup']=='ibu': m+=M2(L('M15 34 Q21 41 20 47','#c49a70',1.1,.6))
-    if c.get('kumis'): m+=M2(P('M0 37 Q9 33 17 40 Q20 45 24 43 Q19 50 11 45 Q5 42 0 43Z','#e4e2de',1))
+    if c.get('kumis'): m+=M2(P('M0 37 Q9 33 17 40 Q20 45 24 43 Q19 50 11 45 Q5 42 0 43Z',c.get('warna_kumis','#e4e2de'),1))
+    if c['grup']=='bapak': m+=M2(L('M15 33 Q22 40 21 47','#c49a70',1.2,.7))
     return m
 
 # (tinggi puncak, garis rambut depan) untuk kepala lebar 56
@@ -751,6 +769,7 @@ RAMBUT_PRIA={
  'quiff': ('M-59 4 C-68 -34 -62 -70 -40 -84 C-24 -112 30 -122 52 -92 C68 -78 68 -30 59 4 L52 0 C52 -24 48 -40 38 -46 C24 -62 -8 -40 -36 -46 C-48 -36 -52 -22 -52 0Z',-110),
  'tengah':('M-60 8 C-70 -40 -52 -90 0 -86 C52 -90 70 -40 60 8 L51 6 C54 -12 50 -24 44 -30 C38 -14 42 -4 30 0 C34 -28 20 -50 0 -62 C-20 -50 -34 -28 -30 0 C-42 -4 -38 -14 -44 -30 C-50 -24 -54 -12 -51 6Z',-90),
  'pompa': ('M-59 4 C-66 -30 -68 -60 -52 -78 C-48 -116 48 -116 52 -78 C68 -60 66 -30 59 4 L52 0 C52 -26 46 -46 34 -52 Q0 -64 -34 -52 C-46 -46 -52 -26 -52 0Z',-106),
+ 'botak': ('M-58 10 C-65 -12 -61 -34 -47 -47 C-44 -34 -50 -18 -51 4Z M58 10 C65 -12 61 -34 47 -47 C44 -34 50 -18 51 4Z M-20 -61 Q-2 -74 22 -62 Q0 -67 -20 -61Z',-68),
  'kakek': ('M-59 8 C-66 -30 -52 -76 0 -78 C52 -76 66 -30 59 8 L52 4 C52 -16 50 -34 40 -44 Q20 -58 0 -54 Q-20 -58 -40 -44 C-50 -34 -52 -16 -52 4Z',-78),
 }
 PECI='M-48 -48 C-50 -70 -48 -88 -42 -96 Q0 -110 42 -96 C48 -88 50 -70 48 -48 Q0 -62 -48 -48Z'
@@ -763,11 +782,26 @@ def rambut_pria(c):
     garis={'crop':'M-30 -74 L-24 -42 M-6 -80 L-2 -46 M18 -78 L24 -42 M40 -66 L42 -40','samping':'M-24 -84 Q-30 -70 -24 -58 M-16 -76 C6 -56 30 -52 52 -48',
            'cepak':'M-30 -66 l3 8 M-10 -72 l2 9 M12 -72 l1 9 M32 -66 l-1 8','ikal':'M-44 -60 q10 -8 16 4 M-6 -72 q14 -8 18 6 M32 -66 q12 -2 10 12',
            'quiff':'M-34 -54 C-30 -92 16 -108 46 -88 M-14 -56 C-6 -84 24 -92 50 -70','tengah':'M0 -84 L0 -62 M-8 -74 C-34 -66 -46 -46 -48 -26 M8 -74 C34 -66 46 -46 48 -26',
-           'pompa':'M-30 -62 C-34 -96 20 -110 40 -86 M-6 -68 C-6 -92 24 -96 46 -68','kakek':'M-36 -56 Q-24 -70 -6 -66 M36 -56 Q24 -70 6 -66'}[c['potong']]
+           'pompa':'M-30 -62 C-34 -96 20 -110 40 -86 M-6 -68 C-6 -92 24 -96 46 -68','kakek':'M-36 -56 Q-24 -70 -6 -66 M36 -56 Q24 -70 6 -66','botak':'M-55 -24 l2 14 M55 -24 l-2 14'}[c['potong']]
     dp+=L(garis,'#000',1.4,.4)+L('M-42 -66 Q-22 -80 4 -80','#fff',4,.22)
     if c.get('peci'): dp+=P(PECI,u('hitam'),1.6)+L('M-44 -60 Q0 -74 44 -60','#000',1.4,.6)+L('M-30 -92 Q0 -100 26 -94','#fff',3,.25)
     bk=P('M-56 14 C-72 -40 -50 -82 0 -82 C50 -82 72 -40 56 14 Q0 24 -56 14Z',H)
+    if c['potong']=='botak':
+        bk=P('M-58 16 C-68 -8 -64 -36 -47 -48 Q0 -20 47 -48 C64 -36 68 -8 58 16 Q0 26 -58 16Z',H)
+        dp=P(d,H,1.2)+L(garis,'#000',1.4,.4)+L('M-30 -52 Q-12 -63 8 -61','#fff',5,.35)
+    if c.get('topi'): dp+=topi(c,'depan')
     return sk(bk), sk(dp)
+
+def topi(c,sudut):
+    w=u(c['topi'])
+    if sudut=='samping':
+        return (P('M-62 -34 C-70 -104 40 -112 48 -46 Q-6 -56 -62 -34Z',w,1.6)+P('M30 -52 Q62 -54 80 -38 Q56 -34 34 -40Z',w,1.6)
+                +E(-10,-93,6,4,w,2)+L('M-12 -90 Q-20 -66 -18 -48','#000',1.4,.35))
+    mahkota=P('M-59 -36 C-64 -108 64 -108 59 -36 Q0 -54 -59 -36Z',w,1.6)+E(0,-90,6,4,w,2)
+    if sudut=='belakang':
+        return mahkota+P('M-17 -44 Q-15 -64 0 -64 Q15 -64 17 -44 Q0 -48 -17 -44Z',u(c['wr']),1.4)+L('M-18 -46 Q0 -50 18 -46','#f4efdf',4)
+    return (mahkota+P('M-60 -38 Q0 -58 60 -38 Q42 -28 0 -33 Q-42 -28 -60 -38Z',w,1.6)
+            +L('M-34 -76 Q-12 -90 12 -87','#fff',4,.3)+E(0,-65,11,9,'#f4efdf',2))
 
 # kerudung: bingkai wajah + juntai dada
 def rambut_jilbab(c):
@@ -839,6 +873,11 @@ def belakang_baru(c):
              +f'<g transform="scale({k:.2f} 1)">'+P(f'M-52 22 C-70 -40 -52 {top} 0 {top} C52 {top} 70 -40 52 22 Q34 40 18 34 Q0 44 -18 34 Q-34 40 -52 22Z',H)
              +L(f'M0 {top+12} Q10 {top+26} -2 {top+34} M-30 -30 Q-34 0 -26 24 M30 -30 Q34 0 26 24','#000',1.3,.35)+L(f'M-40 {top+24} Q-20 {top+8} 8 {top+10}','#fff',4,.2)
              +(P('M-50 -46 C-52 -90 -40 -100 0 -104 C40 -100 52 -90 50 -46 Q0 -36 -50 -46Z',u('hitam'),1.6) if c.get('peci') else '')+'</g>')
+        if c['potong']=='botak':
+            isi=(kulit+telinga(-p-1)+telinga(p+1)
+                 +f'<g transform="scale({k:.2f} 1)">'+P('M-55 -28 Q-26 -6 0 -10 Q26 -6 55 -28 C66 -2 58 26 34 40 Q18 36 0 46 Q-18 36 -34 40 C-58 26 -66 -2 -55 -28Z',H)
+                 +L('M-24 -54 Q-6 -64 14 -58','#fff',5,.3)+'</g>')
+        if c.get('topi'): isi+=f'<g transform="scale({k:.2f} 1)">{topi(c,"belakang")}</g>'
     else:
         isi=bk+L('M0 -76 Q4 -50 0 -28','#000',1.4,.5)+M2(L(f'M14 -68 C52 -40 40 0 {p} 34','#fff',3.5,.2))
     return motif(MOTIF+kerangka(c,'',bd,isi))
@@ -855,19 +894,23 @@ def rambut_samping_baru(c):
                 +L('M20 -68 C-20 -64 -46 -40 -52 0 M30 -62 C0 -46 -20 -20 -24 8','#000',1.2,.3)+L('M-84 14 L-52 34','#e8c255',4)+anting(c,-9))
     if not c.get('pria'): return rambut_samping(c)
     g=c['potong']; _,top=RAMBUT_PRIA[g]; top=max(top,-104)
+    if g=='botak':
+        return (P('M-44 -50 C-30 -38 -10 -28 10 -18 L10 -2 L2 6 C-4 -12 -26 -14 -32 4 C-36 18 -34 30 -38 36 Q-52 34 -60 12 C-68 -14 -62 -38 -44 -50Z',H)
+                +L('M-30 -56 Q-8 -66 16 -60','#fff',5,.3)+L('M-12 -66 Q6 -76 28 -62','#2a1610',2,.8)+telinga(-18,12))
     depan_={'crop':'C40 -70 52 -48 50 -34 L42 -42 L36 -32 L30 -44','samping':'C36 -80 54 -62 50 -40 C42 -48 32 -46 24 -40','cepak':'C32 -70 40 -60 40 -48 L28 -46',
             'ikal':'C46 -86 60 -60 48 -40 C40 -52 40 -34 30 -40','quiff':'C40 -108 66 -92 56 -62 C50 -48 36 -54 26 -46','tengah':'C44 -76 52 -46 42 -16 C38 -36 30 -46 24 -46',
             'pompa':'C38 -102 62 -84 50 -52 C44 -46 34 -50 26 -46','kakek':'C30 -70 40 -58 38 -48 L26 -46'}[g]
     o=(P(f'M-2 {top+4 if g in ("quiff","pompa") else max(top,-84)} {depan_} C14 -36 10 -18 10 -4 L2 6 C-4 -12 -26 -14 -32 4 C-36 18 -34 30 -38 36 Q-52 34 -60 12 C-76 -26 -66 -62 -44 -74 C-32 -84 -18 {max(top,-86)} -2 {top+4 if g in ("quiff","pompa") else max(top,-84)}Z',H)
        +L('M-46 -60 Q-26 -80 8 -76','#fff',3.5,.22)+L('M-52 -30 Q-56 -6 -46 18 M-18 -64 Q14 -62 34 -46','#000',1.3,.35)+telinga(-18,12))
     if c.get('peci'): o+=P('M-52 -50 C-58 -76 -50 -94 -40 -98 Q0 -108 36 -96 C44 -86 46 -68 44 -50 Q-4 -62 -52 -50Z',u('hitam'),1.6)
+    if c.get('topi'): o+=topi(c,'samping')
     return o
 
 def muka_samping_baru(c):
     m=muka_samping(c)
     if c.get('pria'):
         m=re.sub(r'<path d="M[^"]*q4 -1 6 -4[^"]*"[^>]*/>','',m).replace('#a87050','#a86a52').replace('#c4906c','#c08466')
-    if c.get('kumis'): m+=P('M36 37 Q46 33 54 38 Q52 45 46 42 Q40 44 34 48 Q33 40 36 37Z','#e4e2de',1)
+    if c.get('kumis'): m+=P('M36 37 Q46 33 54 38 Q52 45 46 42 Q40 44 34 48 Q33 40 36 37Z',c.get('warna_kumis','#e4e2de'),1)
     return m
 
 def samping_baru(c):
