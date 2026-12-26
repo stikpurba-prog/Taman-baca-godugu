@@ -14,10 +14,10 @@ Peta.bangun(THREE,S);
 const texs=[];const loader=new THREE.TextureLoader();
 for(let i=0;i<48;i++){const t=loader.load(`sprite/${String(i).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
 const mat=new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide});
-const org=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),mat);org.position.set(0.9,0.95,-8);S.add(org);
+const org=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),mat);org.position.set(-8,0.95,14.1);S.add(org);
 const bay=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28}));
-bay.rotation.x=-Math.PI/2;bay.position.set(0.9,0.045,-8);bay.scale.set(1,0.45,1);S.add(bay);
-window.gambar=n=>{const t=n/24,z=-8+t*2.2;org.position.z=z;bay.position.z=z;mat.map=texs[n%48];mat.needsUpdate=true;
-C.position.set(4.8,2.5,z+7.5);C.lookAt(0.4,1.0,z);R.render(S,C)};
+bay.rotation.x=-Math.PI/2;bay.position.set(-8,0.045,14.1);bay.scale.set(1,0.45,1);S.add(bay);
+window.gambar=n=>{const t=n/24,x=-8+t*2.2;org.position.x=x;bay.position.x=x;mat.map=texs[n%48];mat.needsUpdate=true;
+C.position.set(x+1.5,2.6,22.5);C.lookAt(x,1.0,14);R.render(S,C)};
 window.siap=true;
 </script>
