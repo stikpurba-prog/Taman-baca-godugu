@@ -16,6 +16,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python bangun.py
       - run: python animasi.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install playwright three
+      - run: npx playwright install --with-deps chromium
+      - run: node uji-peta3d/buat-sprite.js
+      - run: python3 -m http.server 8765 &
+      - run: sleep 2 && node uji-peta3d/render.js
       - uses: actions/upload-artifact@v7
         with:
           name: hasil-render
@@ -25,3 +33,4 @@ jobs:
             aset/
             animasi/
             latar.svg
+            uji-peta3d/*.mp4
