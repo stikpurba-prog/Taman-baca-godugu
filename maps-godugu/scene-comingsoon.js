@@ -1212,7 +1212,7 @@ const LANGKAH={'01_kecil':132.4,'03_kecil':132.4,'05_sd':113.3,'07_sd':113.3,'09
 const SEMUA=Object.keys(LANGKAH);
 const acak=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
 const warga=SEMUA.map((id,i)=>{
- const orang=buatPejalan2D(THREE,scene,{lembar:`lembar2d/${id}.png`,langkah:LANGKAH[id],tinggi:1.9,laju:1.1,mulai:new THREE.Vector3(-18+acak(i,1)*36,0,1+acak(i,2)*8),arah:acak(i,3)*Math.PI*2});
+ const orang=buatJalan2D(THREE,scene,{id,laju:1.1,mulai:new THREE.Vector3(-18+acak(i,1)*36,0,1+acak(i,2)*8),arah:acak(i,3)*Math.PI*2});
  return {orang,seed:i,putar:0};
 });
 window.gambar2d=async n=>{const t=n/24;
@@ -1221,7 +1221,7 @@ window.gambar2d=async n=>{const t=n/24;
   if(n%96===0)w.putar=(acak(w.seed,n)-0.5)*1.6;
   const p=w.orang.posisi;
   if(p.x<-20||p.x>20||p.z<0||p.z>10)w.putar=2.2;
-  w.orang.update(1/24,camera,{maju:1,putar:w.putar});
+  w.orang.update(1/24,camera,w.putar);
  }
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),140);applyZoneVisibility(new THREE.Vector3(0,0,0),140);
  const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
