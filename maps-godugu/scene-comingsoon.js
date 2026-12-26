@@ -1197,7 +1197,7 @@ addEventListener('resize', () => {
 const texs=[];const tl=new THREE.TextureLoader();
 for(let i=0;i<48;i++){const t=tl.load(`../uji-peta3d/sprite/${String(i).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
 const smat=new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide});
-const joko=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),smat);joko.position.set(-16,0.95,3.2);scene.add(joko);
+const joko=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8),smat);joko.position.set(-16,0.95,3.2);scene.add(joko);
 const bay=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28}));
 bay.rotation.x=-Math.PI/2;bay.position.set(-16,0.06,3.2);bay.scale.set(1,0.45,1);scene.add(bay);
 window.gambar2d=async n=>{const t=n/24,x=-16+t*2.2;joko.position.x=x;bay.position.x=x;smat.map=texs[n%48];smat.needsUpdate=true;
@@ -1211,17 +1211,17 @@ window.siap2d=()=>window.ready===true;
 const SEMUA=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
 const warga=SEMUA.map((id,i)=>{
  const texs=[];for(let n=0;n<48;n++){const t=tl.load(`sprite-aksi/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
- const m=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
  const barat=i<14,idx=i%14,x=barat?-63:63,z=-58+idx*9;
- m.position.set(x,0.95,z);scene.add(m);
+ m.position.set(x,1.9,z);scene.add(m);
  const b=new THREE.Mesh(new THREE.CircleGeometry(0.4,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25}));
  b.rotation.x=-Math.PI/2;b.position.set(x,0.06,z);b.scale.set(1,0.45,1);scene.add(b);
  return {m,texs,seed:i};
 });
 window.gambar2d=async n=>{const t=n/24;
- for(const w of warga){w.m.material.map=w.texs[(n+w.seed*3)%48];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,0.95,camera.position.z)}
+ for(const w of warga){w.m.material.map=w.texs[(n+w.seed*3)%48];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,1.9,camera.position.z)}
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),260);applyZoneVisibility(new THREE.Vector3(0,0,0),260);
  const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
- camera.position.set(0,34-t*2,118-t*6);camera.lookAt(0,1,0);camera.fov=46;camera.updateProjectionMatrix();
+ camera.position.set(Math.sin(t*0.5)*30,10,62-t*4);camera.lookAt(0,2,0);camera.fov=46;camera.updateProjectionMatrix();
  sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
  renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
