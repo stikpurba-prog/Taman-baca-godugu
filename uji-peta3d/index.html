@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;width:960px;height:540px;overflow:hidden}</style>
+<script src="../peta.js"></script>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setSize(960,540);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x87ceeb);
+const C=new THREE.PerspectiveCamera(38,16/9,0.1,200);
+S.add(new THREE.HemisphereLight(0xffffff,0x88aa66,Math.PI));
+const sun=new THREE.DirectionalLight(0xffffff,Math.PI*0.8);sun.position.set(18,30,10);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});S.add(sun,sun.target);
+Peta.bangun(THREE,S);
+const texs=[];const loader=new THREE.TextureLoader();
+for(let i=0;i<48;i++){const t=loader.load(`sprite/${String(i).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
+const mat=new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide});
+const org=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.9),mat);org.position.set(0.9,0.95,-8);S.add(org);
+const bay=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28}));
+bay.rotation.x=-Math.PI/2;bay.position.set(0.9,0.045,-8);bay.scale.set(1,0.45,1);S.add(bay);
+window.gambar=n=>{const t=n/24,z=-8+t*2.2;org.position.z=z;bay.position.z=z;mat.map=texs[n%48];mat.needsUpdate=true;
+C.position.set(4.8,2.5,z+7.5);C.lookAt(0.4,1.0,z);R.render(S,C)};
+window.siap=true;
+</script>
