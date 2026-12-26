@@ -1,0 +1,70 @@
+# Panduan untuk agen AI: menganimasikan karakter Taman Baca
+
+## Tugasmu
+Ubah permintaan cerita menjadi file `adegan/<nama>.json`, lalu render jadi `video/<nama>.mp4`.
+Untuk membuat adegan biasa **jangan ubah** `bangun.py` atau `animasi.py`, dan jangan edit SVG di `aset/`.
+
+## Alur
+1. Baca `adegan/contoh.json`.
+2. Buat file baru di `adegan/`.
+3. Periksa: `python animasi.py --cek`
+4. Render: `python animasi.py adegan/<nama>.json` (perlu playwright + chromium + ffmpeg).
+   Tanpa itu, commit JSON-nya ke `main`; GitHub Actions merender, video ada di artifact `hasil-render`.
+
+## Panggung
+- Kanvas 1600 x 720. `x` = posisi kaki, 0 (kiri) sampai 1600 (kanan). Di luar itu = di luar layar.
+- Jarak antar karakter minimal 250 supaya tidak bertumpuk. Urutan di `pemain` = urutan lapisan.
+
+## Format
+| Kunci | Arti |
+|---|---|
+| `durasi` | detik, maksimal 60 |
+| `fps` | bawaan 24 |
+| `latar` | `true` = latar Taman Baca |
+| `pemain[].karakter` | `01_kecil`–`04_kecil`, `05_sd`–`09_sd`, `10_muda`–`15_muda`, `16_tua`–`18_tua` |
+| `pemain[].sudut` | `depan` (bawaan), `samping`, `belakang`, `pojok` |
+| `pemain[].x` | posisi awal |
+| `pemain[].balik` | `true` = dicerminkan (samping jadi menghadap kiri) |
+| `pemain[].aksi` | gerakan siap pakai: `{"nama", "mulai", "selesai"}` |
+| `pemain[].gerak` | keyframe: `{"t", ...kanal}` |
+
+## Aksi siap pakai
+| nama | sudut | hasil |
+|---|---|---|
+| `jalan` | samping | ayunan kaki dan lengan. Perpindahan diatur lewat `gerak.x` |
+| `lambai` | depan | lengan kanan layar melambai |
+| `bicara` | depan, samping | mulut buka-tutup (tanpa suara) |
+| `angguk` | semua | mengangguk (setuju) |
+| `geleng` | depan | menggeleng (tidak) |
+| `senyum`, `sedih`, `marah`, `kaget` | depan, samping, pojok | ekspresi wajah; satu ekspresi per waktu |
+| `lompat` | semua | melompat di tempat |
+
+## Kanal keyframe
+| kanal | sudut | arti |
+|---|---|---|
+| `x`, `y` | semua | posisi; `y` negatif = naik |
+| `kepala` | semua | derajat, wajar -10..10 |
+| `lengan_kiri`, `lengan_kanan` | depan, pojok | derajat, 0 = turun, + = ke luar (sisi menurut layar), wajar 0..150 |
+| `lengan` | samping | derajat, + = ke depan, wajar -30..90 |
+| `siku_kiri`, `siku_kanan` | depan, pojok | derajat tekukan siku, + = searah mengangkat lengan, wajar 0..130 |
+| `siku` | samping | derajat, + = menekuk ke depan, wajar 0..130 |
+| `kaki_dekat`, `kaki_jauh` | samping | derajat, + = ke depan, wajar -30..30 |
+| `mulut` | depan, samping | 0 tutup, 1 buka |
+| `lutut_dekat`, `lutut_jauh` | samping | derajat tekukan lutut, wajar 0..60 |
+| `tunduk` | semua | 0..1 |
+| `toleh` | depan | -1..1 |
+
+Napas dan kedip otomatis.
+
+## Kecepatan jalan yang wajar
+Sekitar 120–180 piksel per detik. `jalan` ke kiri: pakai `"balik": true`.
+
+## Keterbatasan (beri tahu pemilik kalau diminta)
+Belum ada putaran badan halus, atau suara.
+Ganti sudut = pakai karakter yang sama sebagai pemain lain di adegan berbeda.
+
+## Batasan teknologi (berlaku kalau kamu diminta menulis atau mengubah kode)
+- Boleh: Python, JavaScript, three.js, SVG, HTML, ffmpeg.
+- Jangan: kode yang butuh GPU besar, render Blender yang berat/lama, atau layanan yang terkunci akun berbayar.
+- Karakter 2D ini cukup pakai Python + SVG, dirender di GitHub Actions. Jangan pindah ke 3D kecuali diminta.
+- Kalau diminta fitur baru, ubah kode hanya atas permintaan itu, lalu uji dengan `python animasi.py`.

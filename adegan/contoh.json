@@ -1,0 +1,101 @@
+{
+ "durasi": 8,
+ "fps": 24,
+ "latar": true,
+ "pemain": [
+  {
+   "karakter": "01_kecil",
+   "sudut": "samping",
+   "gerak": [
+    {
+     "t": 0,
+     "x": -80
+    },
+    {
+     "t": 4,
+     "x": 520
+    }
+   ],
+   "aksi": [
+    {
+     "nama": "jalan",
+     "mulai": 0,
+     "selesai": 4
+    },
+    {
+     "nama": "senyum",
+     "mulai": 4.2,
+     "selesai": 8
+    }
+   ]
+  },
+  {
+   "karakter": "10_muda",
+   "x": 900,
+   "aksi": [
+    {
+     "nama": "lambai",
+     "mulai": 2,
+     "selesai": 5
+    },
+    {
+     "nama": "bicara",
+     "mulai": 4,
+     "selesai": 7
+    },
+    {
+     "nama": "senyum",
+     "mulai": 2,
+     "selesai": 4
+    }
+   ]
+  },
+  {
+   "karakter": "16_tua",
+   "x": 1200,
+   "aksi": [
+    {
+     "nama": "angguk",
+     "mulai": 5.5,
+     "selesai": 7.5
+    },
+    {
+     "nama": "sedih",
+     "mulai": 1,
+     "selesai": 3.5
+    },
+    {
+     "nama": "senyum",
+     "mulai": 5,
+     "selesai": 8
+    }
+   ]
+  },
+  {
+   "karakter": "05_sd",
+   "x": 700,
+   "aksi": [
+    {
+     "nama": "lompat",
+     "mulai": 6,
+     "selesai": 7.8
+    },
+    {
+     "nama": "marah",
+     "mulai": 1,
+     "selesai": 3
+    },
+    {
+     "nama": "geleng",
+     "mulai": 1.3,
+     "selesai": 2.8
+    },
+    {
+     "nama": "kaget",
+     "mulai": 4,
+     "selesai": 5.8
+    }
+   ]
+  }
+ ]
+}
