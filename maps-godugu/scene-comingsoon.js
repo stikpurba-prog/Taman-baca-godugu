@@ -1212,7 +1212,7 @@ const AKTIF=['01_kecil','03_kecil','19_kecil','20_kecil','05_sd','07_sd','09_sd'
 const BARIS=[9,9,10];
 const POSISI=[];let idx=0;
 BARIS.forEach((jumlah,baris)=>{for(let k=0;k<jumlah;k++){const sudut=-1.05+(k/(jumlah-1))*2.1,r=13+baris*4.5;
- POSISI.push([AKTIF[idx++],Math.sin(sudut)*r,4+Math.cos(sudut)*r*0.55])}});
+ POSISI.push([AKTIF[idx++],-22+Math.sin(sudut)*r,-2+Math.cos(sudut)*r*0.55])}});
 const warga=POSISI.map(([id,x,z],i)=>{
  const texs=[];for(let n=0;n<24;n++){const t=tl.load(`sprite-lambai/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
  const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,4.5),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
@@ -1226,6 +1226,6 @@ window.gambar2d=async n=>{const t=n/24;
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),160);applyZoneVisibility(new THREE.Vector3(0,0,0),160);
  const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-3)/1.5)));
  const sudut=-1.05+(t/15)*2.1;
- camera.position.set(Math.sin(sudut)*30,7,Math.cos(sudut)*30+6);camera.lookAt(0,2.2,2);camera.fov=46;camera.updateProjectionMatrix();
+ camera.position.set(-22+Math.sin(sudut)*30,7,Math.cos(sudut)*30+4);camera.lookAt(-22,2.2,-2);camera.fov=46;camera.updateProjectionMatrix();
  sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
  renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
