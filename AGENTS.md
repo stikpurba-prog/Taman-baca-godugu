@@ -11,6 +11,12 @@ Untuk membuat adegan biasa **jangan ubah** `bangun.py` atau `animasi.py`, dan ja
 4. Render: `python animasi.py adegan/<nama>.json` (perlu playwright + chromium + ffmpeg).
    Tanpa itu, commit JSON-nya ke `main`; GitHub Actions merender, video ada di artifact `hasil-render`.
 
+
+## Karakter perempuan yang dipakai (keputusan pemilik 2026-12-26)
+Perempuan dikurangi jadi 11 saja: `01_kecil`, `03_kecil`, `05_sd`, `07_sd`, `09_sd`, `10_muda`, `12_muda`, `14_muda`, `15_muda`, `16_tua`, `18_tua`.
+Jangan pakai `02_kecil`, `04_kecil`, `06_sd`, `08_sd`, `11_muda`, `13_muda`, `17_tua` di adegan baru.
+Kode lama tidak dihapus supaya nomor karakter laki-laki dan ibu-ibu (19-29) tidak berubah. Total karakter aktif 22.
+
 ## Panggung
 - Kanvas 1600 x 720. `x` = posisi kaki, 0 (kiri) sampai 1600 (kanan). Di luar itu = di luar layar.
 - Jarak antar karakter minimal 250 supaya tidak bertumpuk. Urutan di `pemain` = urutan lapisan.
