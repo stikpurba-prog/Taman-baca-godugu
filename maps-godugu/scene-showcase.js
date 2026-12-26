@@ -1214,7 +1214,7 @@ const warga=SEMUA.map(([id,nama],i)=>{
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
  m.position.set(0,1.9,6);m.visible=false;scene.add(m);return {m,texs,nama};
 });
-window.gambar2d=async n=>{const t=n/24,idx=Math.min(27,Math.floor(t/0.8));
+window.gambar2d=async n=>{const t=n/24,idx=Math.min(27,Math.floor(t/2.14));
  warga.forEach((w,i)=>{w.m.visible=i===idx;if(i===idx){w.m.material.map=w.texs[n%48];w.m.material.needsUpdate=true}});
  applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),120);applyZoneVisibility(new THREE.Vector3(0,0,0),120);
  const jd=document.getElementById('judul');if(jd){jd.style.opacity='1';jd.innerHTML=warga[idx].nama}
