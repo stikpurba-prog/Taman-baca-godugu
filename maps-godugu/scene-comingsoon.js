@@ -1207,22 +1207,22 @@ sun.position.set(x+85,150,48);sun.target.position.set(x,0,0);sun.target.updateMa
 const jd=document.getElementById('judul');if(jd){jd.style.opacity=String(Math.max(0,Math.min(1,(t-3.5)/1.2)))}renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
 window.siap2d=()=>window.ready===true;
 
-// ===== Semua 28 karakter berjalan acak pejalan2d =====
-const LANGKAH={'01_kecil':132.4,'03_kecil':132.4,'05_sd':113.3,'07_sd':113.3,'09_sd':171.9,'10_muda':225.3,'12_muda':225.3,'14_muda':225.3,'15_muda':148.5,'16_tua':87.3,'18_tua':87.3,'19_kecil':132.4,'20_kecil':132.4,'21_sd':171.9,'22_sd':171.9,'23_muda':225.3,'24_muda':225.3,'25_muda':92,'26_tua':87.3,'27_ibu':90.1,'28_ibu':90.1,'29_ibu':90.1,'30_muda':225.3,'31_muda':225.3,'32_muda':225.3,'33_bapak':93,'34_bapak':227.6,'35_bapak':227.6};
-const SEMUA=Object.keys(LANGKAH);
-const acak=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
-const warga=SEMUA.map((id,i)=>{
- const orang=buatJalan2D(THREE,scene,{id,laju:1.1,mulai:new THREE.Vector3(-18+acak(i,1)*36,0,1+acak(i,2)*8),arah:acak(i,3)*Math.PI*2});
- return {orang,seed:i,putar:0};
+// ===== 28 karakter lambai 3 baris depan rumah, satu loop posisi =====
+const AKTIF=['01_kecil','03_kecil','05_sd','07_sd','09_sd','10_muda','12_muda','14_muda','15_muda','16_tua','18_tua','19_kecil','20_kecil','21_sd','22_sd','23_muda','24_muda','25_muda','26_tua','27_ibu','28_ibu','29_ibu','30_muda','31_muda','32_muda','33_bapak','34_bapak','35_bapak'];
+const POSISI=AKTIF.map((id,i)=>{const baris=Math.floor(i/10),kolom=i%10;return [id,-22.5+kolom*5,9-baris*4.5]});
+const warga=POSISI.map(([id,x,z],i)=>{
+ const texs=[];for(let n=0;n<24;n++){const t=tl.load(`sprite-lambai/${id}/${String(n).padStart(2,'0')}.png`);t.colorSpace=THREE.SRGBColorSpace;texs.push(t)}
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8),new THREE.MeshBasicMaterial({map:texs[0],transparent:true,alphaTest:0.05,side:THREE.DoubleSide}));
+ m.position.set(x,1.9,z);scene.add(m);
+ const b=new THREE.Mesh(new THREE.CircleGeometry(0.8,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.25}));
+ b.rotation.x=-Math.PI/2;b.position.set(x,0.06,z);b.scale.set(1,0.45,1);scene.add(b);
+ return {m,texs,fase:i*3};
 });
 window.gambar2d=async n=>{const t=n/24;
- camera.position.set(0,4.5,26-t*0.5);camera.lookAt(0,1.5,3);camera.fov=46;camera.updateProjectionMatrix();
- for(const w of warga){
-  if(n%96===0)w.putar=(acak(w.seed,n)-0.5)*1.6;
-  const p=w.orang.posisi;
-  if(p.x<-20||p.x>20||p.z<0||p.z>10)w.putar=2.2;
-  w.orang.update(1/24,camera,w.putar);
- }
- applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),140);applyZoneVisibility(new THREE.Vector3(0,0,0),140);
- const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-2.5)/1.2)));
+ for(const w of warga){w.m.material.map=w.texs[(n+w.fase)%24];w.m.material.needsUpdate=true;w.m.lookAt(camera.position.x,1.9,camera.position.z)}
+ applyMode('pagi');await ensureZones(new THREE.Vector3(0,0,0),160);applyZoneVisibility(new THREE.Vector3(0,0,0),160);
+ const jd=document.getElementById('judul');if(jd)jd.style.opacity=String(Math.max(0,Math.min(1,(t-3)/1.5)));
+ const sudut=-0.7+(t/15)*1.4;
+ camera.position.set(Math.sin(sudut)*38,9,Math.cos(sudut)*38+4);camera.lookAt(0,2,2);camera.fov=46;camera.updateProjectionMatrix();
+ sun.position.set(85,150,48);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
  renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);return true};
