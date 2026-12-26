@@ -25,6 +25,7 @@ jobs:
       - run: python3 -m http.server 8765 &
       - run: sleep 2 && node uji-peta3d/render.js
       - run: node maps-godugu/render.js
+      - run: unzip -o maps-godugu/karakter-2d-jalan.zip -d maps-godugu/
       - run: node maps-godugu/buat-sprite-aksi.js
       - run: node maps-godugu/render-comingsoon.js
       - run: node maps-godugu/render-showcase.js
