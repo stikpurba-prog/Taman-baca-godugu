@@ -27,21 +27,39 @@ async function siapkanLambai() {
   const fokus = new THREE.Vector3(-76.5, 1.3, RUMAH.z);
   await ensureZones(fokus, 170);
   let modeKamera = 'melengkung';
+  const SEMUA_KAMERA = ['melengkung', 'dekat', 'rendah', 'tinggi', 'geser', 'dorong', 'tarik'];
+  const SEG_KAMERA = 3;   // detik per kamera pada mode semua
   window.setKamera = (m) => { modeKamera = m; };
-  window.lambai = (t) => {
-    const k = Math.min(1, t / DURASI), halus = k * k * (3 - 2 * k);
+  window.DURASI_SEMUA = SEG_KAMERA * SEMUA_KAMERA.length;
+  const posisiKamera = (mode, k) => {
+    const halus = k * k * (3 - 2 * k);
     const lengkung = (jarak, tinggi, sudut) => {
       const s = (-1 + 2 * halus) * sudut * Math.PI / 180;
-      camera.position.set(fokus.x - Math.cos(s) * jarak, tinggi, fokus.z + Math.sin(s) * jarak);
+      return new THREE.Vector3(fokus.x - Math.cos(s) * jarak, tinggi, fokus.z + Math.sin(s) * jarak);
     };
+    if (mode === 'dekat') return lengkung(9.5, 2.2, 10);
+    if (mode === 'rendah') return lengkung(12, 1.5, 14);
+    if (mode === 'tinggi') return lengkung(19, 9, 16);
+    if (mode === 'geser') return new THREE.Vector3(fokus.x - 11, 2.6, fokus.z - 9 + 18 * halus);
+    if (mode === 'dorong') return lengkung(19 - 9.5 * halus, 4.5 - 2.3 * halus, 0);
+    if (mode === 'tarik') return lengkung(9.5 + 9.5 * halus, 2.2 + 2.3 * halus, 0);
+    return lengkung(KAMERA.jarak, KAMERA.tinggi, KAMERA.sudut);
+  };
+  window.lambai = (t) => {
     applyMode('pagi');
-    if (modeKamera === 'dekat') lengkung(9.5, 2.2, 10);
-    else if (modeKamera === 'rendah') lengkung(12, 1.5, 14);
-    else if (modeKamera === 'tinggi') lengkung(19, 9, 16);
-    else if (modeKamera === 'geser') camera.position.set(fokus.x - 11, 2.6, fokus.z - 9 + 18 * halus);
-    else if (modeKamera === 'dorong') lengkung(19 - 9.5 * halus, 4.5 - 2.3 * halus, 0);
-    else if (modeKamera === 'tarik') lengkung(9.5 + 9.5 * halus, 2.2 + 2.3 * halus, 0);
-    else lengkung(KAMERA.jarak, KAMERA.tinggi, KAMERA.sudut);
+    if (modeKamera === 'semua') {
+      const seg = Math.min(SEMUA_KAMERA.length - 1, Math.floor(t / SEG_KAMERA));
+      const lokal = Math.min(1, (t - seg * SEG_KAMERA) / SEG_KAMERA);
+      const pos = posisiKamera(SEMUA_KAMERA[seg], lokal);
+      const transisi = 0.5;   // detik pertama tiap segmen: kamera meluncur dari kamera sebelumnya
+      if (seg > 0 && t - seg * SEG_KAMERA < transisi) {
+        const u = (t - seg * SEG_KAMERA) / transisi, e = u * u * (3 - 2 * u);
+        pos.lerpVectors(posisiKamera(SEMUA_KAMERA[seg - 1], 1), pos, e);
+      }
+      camera.position.copy(pos);
+    } else {
+      camera.position.copy(posisiKamera(modeKamera, Math.min(1, t / DURASI)));
+    }
     camera.lookAt(fokus); applyZoneVisibility(fokus, 165);
     lampGlowGroup.children.forEach(sp => sp.visible = false);
     sun.position.set(fokus.x - 60, 150, fokus.z + 48); sun.target.position.copy(fokus); sun.target.updateMatrixWorld();

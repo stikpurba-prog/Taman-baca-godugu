@@ -20,7 +20,7 @@ jobs:
       - run: npm install --no-save three@0.160.0
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python pasang_lambai.py
-      - run: python render_lambai.py ${{ inputs.mode || 'kamera' }}
+      - run: python render_lambai.py ${{ inputs.mode || 'semua' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

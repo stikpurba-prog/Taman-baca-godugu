@@ -23,11 +23,18 @@ with sync_playwright() as p:
         for nama in ('melengkung', 'dekat', 'rendah', 'tinggi', 'geser', 'dorong', 'tarik'):
             pg.evaluate('m => window.setKamera(m)', nama)
             foto(dur / 2, f'kamera-{nama}.png')
+    elif mode == 'semua':
+        pg.evaluate("window.setKamera('semua')")
+        dur = pg.evaluate('window.DURASI_SEMUA')
+        for i in range(int(dur * 24)):
+            foto(i / 24, f'frame/{i:04d}.png')
+            if i % 24 == 0: print('detik', i // 24, flush=True)
     else:
         for i in range(int(dur * 24)):
             foto(i / 24, f'frame/{i:04d}.png')
             if i % 24 == 0: print('detik', i // 24, flush=True)
     br.close()
 srv.shutdown()
-if mode == 'video':
-    subprocess.run(['ffmpeg', '-y', '-framerate', '24', '-i', str(out / 'frame/%04d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', str(out / 'lambai-depan-rumah.mp4')], check=True)
+if mode in ('video', 'semua'):
+    nama = 'lambai-semua-kamera.mp4' if mode == 'semua' else 'lambai-depan-rumah.mp4'
+    subprocess.run(['ffmpeg', '-y', '-framerate', '24', '-i', str(out / 'frame/%04d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', str(out / nama)], check=True)
