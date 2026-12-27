@@ -1,5 +1,7 @@
 name: Lambai depan rumah
 on:
+  push:
+    branches: [lambai-depan-rumah]
   workflow_dispatch:
     inputs:
       mode:
