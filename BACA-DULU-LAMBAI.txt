@@ -1,0 +1,9 @@
+28 karakter 2D melambai di depan rumah joglo, kamera melengkung 15 detik.
+
+1. Pastikan maps-godugu, asset-ringan, asset-pohon sudah ada di repo.
+2. Upload isi paket ini ke folder utama repo (maps-godugu digabung, tidak menimpa file lama).
+3. lambai.yml letakkan di .github/workflows/lambai.yml
+4. GitHub > Actions > "Lambai depan rumah" > Run workflow > mode: gambar.
+5. Lihat 3 gambar di artifact hasil-lambai. Kalau cocok, jalankan lagi mode: video.
+
+Belum pernah dirender dengan maps 3D: jalankan mode gambar dulu.

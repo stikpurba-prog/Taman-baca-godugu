@@ -1,0 +1,28 @@
+name: Lambai depan rumah
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [gambar, video]
+        default: gambar
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: npm install --no-save three@0.160.0
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python pasang_lambai.py
+      - run: python render_lambai.py ${{ inputs.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-lambai
+          path: |
+            hasil-lambai/*.png
+            hasil-lambai/*.mp4
