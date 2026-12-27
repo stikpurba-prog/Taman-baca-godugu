@@ -19,6 +19,10 @@ with sync_playwright() as p:
         pg.evaluate('t => window.lambai(t)', t); pg.screenshot(path=str(out / nama), timeout=600000)
     if mode == 'gambar':
         for i, t in enumerate((0, dur / 2, dur)): foto(t, f'contoh-{i + 1}.png')
+    elif mode == 'kamera':
+        for nama in ('melengkung', 'dekat', 'rendah', 'tinggi', 'geser', 'dorong', 'tarik'):
+            pg.evaluate('m => window.setKamera(m)', nama)
+            foto(dur / 2, f'kamera-{nama}.png')
     else:
         for i in range(int(dur * 24)):
             foto(i / 24, f'frame/{i:04d}.png')
