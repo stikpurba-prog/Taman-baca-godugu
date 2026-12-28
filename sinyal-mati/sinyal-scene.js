@@ -75,9 +75,9 @@ async function siapkanSinyal() {
   balok(1.6,.08,.9,kayu,-30.5,.62,-30.8,.2); // meja
   for(const dx of [-.7,.7]) for(const dz of [-.35,.35]) balok(.08,.6,.08,kayu2,-30.5+dx,.3,-30.8+dz);
   // lampu teras joglo + balai (bola hangat, tangkai)
-  for(const [x,y,z] of [[-74.9,2.55,-10.15],[-33,3.0,-30.4]]){
+  for(const [x,y,z] of [[-72.35,2.35,-10.7],[-33,3.0,-30.4]]){
     balok(.05,.5,.05,kayu2,x,y+.35,z);
-    const bola=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),
+    const bola=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),
       new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc46b,emissiveIntensity:.85,roughness:1}));
     bola.position.set(x,y,z); scene.add(bola);
   }
