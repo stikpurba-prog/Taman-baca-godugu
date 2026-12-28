@@ -15,7 +15,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8124), lambda *a, **k: H(*a, directory=str(root), **k))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-VIEWS = ['contohJoglo', 'contohWarkop']
+VIEWS = ['bukuBalai', 'bukuBalaiMalam', 'bukuJalan', 'bukuPosRonda']
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     pg = br.new_page(viewport={'width': 1920, 'height': 1080})

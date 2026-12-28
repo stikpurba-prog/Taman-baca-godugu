@@ -154,6 +154,10 @@ async function siapkanSinyal() {
     latarFsedang: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180 },
     latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
     latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
+    bukuBalai: { cam: [-43, 1.7, -24], look: [-33, 1.5, -34], fokus: [-33, 0, -34], radius: 180 },
+    bukuBalaiMalam: { cam: [-43, 1.7, -24], look: [-33, 1.5, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
+    bukuJalan: { cam: [-20, 1.7, 6], look: [20, 1.6, -4], fokus: [0, 0, 0], radius: 200 },
+    bukuPosRonda: { cam: [-14, 1.7, 44], look: [-4, 1.5, 52], fokus: [-4, 0, 52], radius: 180 },
     contohJoglo: { cam: [-74.8, 1.6, -9.8], look: [-68, 1.35, -13.6], fokus: [-72, 0, -13], radius: 170 },
     contohWarkop: { cam: [1.8, 1.65, 76], look: [12.2, 1.7, 76], fokus: [11.7, 0, 76], radius: 180 },
   };
