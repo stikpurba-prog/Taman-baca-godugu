@@ -87,12 +87,13 @@ const DUR_ANIM = 31.10;
 function buatOverlay() {
   if (document.getElementById('teksSinyal')) return;
   const t = document.createElement('div'); t.id = 'teksSinyal';
-  t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:132px;background:rgba(16,32,46,.62);' +
-    'color:#fff;font:600 37px "DejaVu Sans",sans-serif;display:flex;align-items:center;justify-content:center;' +
-    'text-align:center;padding:0 120px;box-sizing:border-box;z-index:9';
+  const sk = innerWidth / 1920;
+  t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + (132*sk) + 'px;background:rgba(16,32,46,.62);' +
+    'color:#fff;font:600 ' + (37*sk) + 'px "DejaVu Sans",sans-serif;display:flex;align-items:center;justify-content:center;' +
+    'text-align:center;padding:0 ' + (120*sk) + 'px;box-sizing:border-box;z-index:9';
   document.body.appendChild(t);
   const ins = document.createElement('div'); ins.id = 'insetSinyal';
-  ins.style.cssText = 'position:fixed;right:90px;top:65px;width:300px;height:300px;border-radius:50%;' +
+  ins.style.cssText = 'position:fixed;right:' + (90*sk) + 'px;top:' + (65*sk) + 'px;width:' + (300*sk) + 'px;height:' + (300*sk) + 'px;transform-origin:top right;transform:scale(' + sk + ');border-radius:50%;' +
     'background:rgba(16,32,46,.85);border:6px solid #fff;z-index:9;display:none;overflow:hidden';
   ins.innerHTML = '<div style="position:absolute;left:52px;bottom:88px;width:28px;height:34px;background:#8a8f96"></div>' +
     '<div style="position:absolute;left:96px;bottom:88px;width:28px;height:64px;background:#8a8f96"></div>' +
@@ -126,7 +127,8 @@ window.sinyalAnim = async (t) => {
   }
   applyMode('pagi');
   const f = new THREE.Vector3(...fokus);
-  await ensureZones(f, radius);
+  const kunci = fokus.join(',') + radius;
+  if (window.__zonaKunci !== kunci) { window.__zonaKunci = kunci; await ensureZones(f, radius); }
   camera.position.set(...cam); camera.lookAt(...look);
   applyZoneVisibility(f, radius);
   lampGlowGroup.children.forEach(sp => sp.visible = false);
