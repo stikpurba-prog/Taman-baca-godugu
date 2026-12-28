@@ -12,6 +12,14 @@ async function siapkanSinyal() {
     const dekatJoglo = Math.abs(pos.x + 74) < 7 && Math.abs(pos.z + 13) < 7;
     if (dekatWarkop && /pagar|fence|pohon|tree/.test(nama)) o.visible = false;
     if (dekatJoglo && /pagar|semak|hedge/.test(nama)) o.visible = false;
+    if (o.isMesh) {
+      const bb = new THREE.Box3().setFromObject(o);
+      const c = bb.getCenter(new THREE.Vector3());
+      const uk = bb.getSize(new THREE.Vector3());
+      // pagar tanaman depan joglo + pagar kayu depan warkop: sembunyikan di salinan
+      if (c.x > -79 && c.x < -72.5 && c.z > -19 && c.z < -7 && c.y < 1.3 && uk.y > .5 && uk.x > 1.5) o.visible = false;
+      if (c.x > 2 && c.x < 7 && Math.abs(c.z - 76) < 7.5 && c.y < 1.3 && uk.y > .4) o.visible = false;
+    }
   });
   sun.intensity = 1.55;
   scene.traverse(o => {
