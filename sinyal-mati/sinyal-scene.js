@@ -44,10 +44,10 @@ async function siapkanSinyal() {
   const bayang = new THREE.Mesh(new THREE.CircleGeometry(.32, 20),
     new THREE.MeshBasicMaterial({ color: 0x14301c, transparent: true, opacity: .34, depthWrite: false }));
   bayang.rotation.x = -Math.PI / 2; bayang.scale.y = .55; bayang.position.set(-74.6, .025, -13);
-  scene.add(buLastri, bayang);
+  scene.add(buLastri, bayang); window.__buLastri = buLastri; window.__texBu = tex;
   const hp = new THREE.Mesh(new THREE.BoxGeometry(.09, .17, .02),
     new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: .35 }));
-  hp.position.set(-74.6, 1.62, -13); scene.add(hp);
+  hp.position.set(-74.6, 1.62, -13); scene.add(hp); window.__hp = hp;
 
   const KANDIDAT = {
     // adegan 1: kampung + menara
@@ -80,3 +80,74 @@ async function siapkanSinyal() {
   window.siapSinyal = Object.keys(KANDIDAT);
 }
 siapkanSinyal().catch(e => { window.galat = String(e && e.stack || e); });
+
+// ===== ANIMASI ADEGAN 1-2 (durasi mengikuti narator + jeda visual) =====
+// 0-2 jeda pembuka | 2-13.39 narator 1 | 13.39-17.39 jeda visual adegan 2 | 17.39-31.10 narator 2
+const DUR_ANIM = 31.10;
+function buatOverlay() {
+  if (document.getElementById('teksSinyal')) return;
+  const t = document.createElement('div'); t.id = 'teksSinyal';
+  t.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:132px;background:rgba(16,32,46,.62);' +
+    'color:#fff;font:600 37px "DejaVu Sans",sans-serif;display:flex;align-items:center;justify-content:center;' +
+    'text-align:center;padding:0 120px;box-sizing:border-box;z-index:9';
+  document.body.appendChild(t);
+  const ins = document.createElement('div'); ins.id = 'insetSinyal';
+  ins.style.cssText = 'position:fixed;right:90px;top:65px;width:300px;height:300px;border-radius:50%;' +
+    'background:rgba(16,32,46,.85);border:6px solid #fff;z-index:9;display:none;overflow:hidden';
+  ins.innerHTML = '<div style="position:absolute;left:52px;bottom:88px;width:28px;height:34px;background:#8a8f96"></div>' +
+    '<div style="position:absolute;left:96px;bottom:88px;width:28px;height:64px;background:#8a8f96"></div>' +
+    '<div style="position:absolute;left:140px;bottom:88px;width:28px;height:94px;background:#8a8f96"></div>' +
+    '<div style="position:absolute;left:184px;bottom:88px;width:28px;height:124px;background:#8a8f96"></div>' +
+    '<div style="position:absolute;left:20px;top:145px;width:260px;height:20px;background:#dc322f;transform:rotate(-42deg)"></div>';
+  document.body.appendChild(ins);
+}
+const TEKS_ANIM = [
+  [2.0, 6.1, 'Di kampung Godugu, ayam bukan lagi yang pertama membangunkan orang.'],
+  [6.6, 8.3, 'Yang pertama adalah bunyi HP.'],
+  [9.5, 13.39, 'Sampai pagi itu, ketika menara di atas bukit mendadak diam.'],
+  [17.39, 19.8, 'Bu Lastri yang pertama sadar.'],
+  [20.0, 26.5, 'Ia mematikan HP, menyalakannya lagi, lalu mengangkatnya ke langit, seolah sinyal bisa dipancing.'],
+  [26.9, 28.2, 'Tidak ada yang turun.'],
+  [28.4, 31.10, 'Bahkan kabar dari grup arisan pun tidak.'],
+];
+window.sinyalAnim = async (t) => {
+  buatOverlay();
+  const halus = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const lerp3 = (A, B, k) => A.map((v, i) => v + (B[i] - v) * k);
+  let cam, look, fokus, radius;
+  if (t < 13.39) {           // adegan 1: kamera meluncur pelan mendekati kampung+menara
+    const k = halus(0, 13.39, t);
+    cam = lerp3([22, 16, 42], [10, 10, 8], k); look = lerp3([-40, 22, -182], [-44, 26, -182], k);
+    fokus = [-30, 0, -80]; radius = 470;
+  } else {                   // adegan 2: kamera mendekat Bu Lastri di depan joglo
+    const k = halus(13.39, DUR_ANIM, t);
+    cam = lerp3([-83.5, 2.3, -7.6], [-79.8, 1.7, -10.4], k); look = [-74.6, 1.15, -13];
+    fokus = [-74.6, 0, -13]; radius = 170;
+  }
+  applyMode('pagi');
+  const f = new THREE.Vector3(...fokus);
+  await ensureZones(f, radius);
+  camera.position.set(...cam); camera.lookAt(...look);
+  applyZoneVisibility(f, radius);
+  lampGlowGroup.children.forEach(sp => sp.visible = false);
+  sun.position.set(f.x - 60, 150, f.z + 48); sun.target.position.copy(f); sun.target.updateMatrixWorld();
+  setSkyTime(2 + t * .05);
+  // Bu Lastri: frame lambai berganti (tangan+HP naik turun mencari sinyal)
+  const fr = [2, 3, 4, 3][Math.floor(t * 2) % 4];
+  window.__texBu && (window.__texBu.offset.x = fr / 8);
+  const bl = window.__buLastri, hp = window.__hp;
+  if (bl) {
+    bl.rotation.y = Math.atan2(camera.position.x - bl.position.x, camera.position.z - bl.position.z);
+    hp.rotation.y = bl.rotation.y;
+    hp.position.set(bl.position.x + Math.cos(bl.rotation.y) * .34, 1.62 + Math.sin(t * 4) * .05,
+                    bl.position.z - Math.sin(bl.rotation.y) * .34);
+  }
+  for (const id of ['judul', 'info', 'fade']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
+  const teks = TEKS_ANIM.find(([a, b]) => t >= a && t < b);
+  document.getElementById('teksSinyal').textContent = teks ? teks[2] : '';
+  document.getElementById('teksSinyal').style.display = teks ? 'flex' : 'none';
+  document.getElementById('insetSinyal').style.display = t >= 13.39 ? 'block' : 'none';
+  renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+  return t;
+};
+window.DUR_ANIM = DUR_ANIM;

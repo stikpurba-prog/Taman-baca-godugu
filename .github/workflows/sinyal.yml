@@ -14,9 +14,9 @@ jobs:
       - run: pip install playwright pillow && playwright install --with-deps chromium
       - run: npm install three@0.160.0
       - run: python sinyal-mati/pasang_sinyal.py
-      - run: python sinyal-mati/render_sinyal.py
+      - run: python sinyal-mati/render_video_sinyal.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sinyal-mati-gambar
-          path: sinyal-mati/gambar/*.png
+          name: sinyal-mati-video
+          path: sinyal-mati/video/*.mp4
