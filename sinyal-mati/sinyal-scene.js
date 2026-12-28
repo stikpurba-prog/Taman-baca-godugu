@@ -58,10 +58,21 @@ async function siapkanSinyal() {
     // adegan 2: Bu Lastri di teras joglo, HP terangkat
     a2a: { cam: [-81.5, 1.9, -9.2], look: [-74.6, 1.15, -13], fokus: [-74.6, 0, -13], radius: 170 },
     a2b: { cam: [-80.5, 1.6, -16.8], look: [-74.6, 1.1, -13], fokus: [-74.6, 0, -13], radius: 170 },
+    // FOTO LATAR A-G (1920x1080, bersih tanpa teks)
+    latarA: { cam: [34, 92, 164], look: [-30, 6, -120], fokus: [-15, 0, -50], radius: 470 },
+    latarBsedang: { cam: [-85, 2.8, -5.5], look: [-70, 1.7, -13], fokus: [-74, 0, -13], radius: 170 },
+    latarBdekat: { cam: [-79.5, 1.9, -9.3], look: [-72.5, 1.35, -13], fokus: [-74, 0, -13], radius: 170 },
+    latarC: { cam: [-27, 2.5, 4], look: [24, 2.6, -8], fokus: [0, 0, -2], radius: 200 },
+    latarD: { cam: [1.5, 2.3, 67], look: [11.7, 1.9, 76], fokus: [11.7, 0, 76], radius: 180 },
+    latarE: { cam: [-65, 2.5, 92], look: [-57, 1.7, 106], fokus: [-58, 0, 102], radius: 180 },
+    latarFjauh: { cam: [-60, 8, -4], look: [-33, 2.6, -34], fokus: [-33, 0, -34], radius: 220 },
+    latarFsedang: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180 },
+    latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
+    latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
   };
   window.sinyalView = async (nama) => {
     const v = KANDIDAT[nama];
-    applyMode('pagi');
+    applyMode(v.mode || 'pagi');
     const fokus = new THREE.Vector3(...v.fokus);
     await ensureZones(fokus, v.radius);
     camera.position.set(...v.cam); camera.lookAt(...v.look);
