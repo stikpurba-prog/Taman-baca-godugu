@@ -5,11 +5,31 @@ async function siapkanSinyal() {
   // SALINAN khusus latar Sinyal Mati: file maps asli tidak diubah.
   renderer.toneMappingExposure = 1.22;
   sun.intensity = 1.55;
+  // ringan, tidak perlu detail sekali: tekstur dilepas di salinan, warna rata kalem
+  const palet = [
+    [/daun|leaf|pohon|tree|rumput|grass|semak|hedge/i, 0x7ba468],
+    [/atap|roof|genteng/i, 0xa9765c],
+    [/kayu|wood|papan|bambu/i, 0xa97c50],
+    [/aspal|jalan|road/i, 0x8d9299],
+    [/dinding|tembok|wall|plester/i, 0xe9e0cd],
+    [/bata|brick/i, 0xb58a72],
+    [/kaca|jendela|glass/i, 0x3d5266],
+    [/tanah|ground|sawah|ladang/i, 0xa9b184],
+  ];
   scene.traverse(o => {
-    if (o.material && o.material.color) {
-      const c = o.material.color, abu = (c.r + c.g + c.b) / 3;
-      c.setRGB(c.r + (abu - c.r) * .28, c.g + (abu - c.g) * .28, c.b + (abu - c.b) * .28);
-      o.material.roughness = 1;
+    if (!o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      const nama = (m.name || '') + ' ' + (o.name || '');
+      const cocok = palet.find(([re]) => re.test(nama));
+      if (m.map) { m.map = null; }
+      if (cocok && m.color) m.color.setHex(cocok[1]);
+      else if (m.color) {
+        const c = m.color, abu = (c.r + c.g + c.b) / 3;
+        if (abu > .92) c.setHex(0xe6ddca);
+        else c.setRGB(c.r + (abu - c.r) * .35, c.g + (abu - c.g) * .35, c.b + (abu - c.b) * .35);
+      }
+      m.roughness = 1; m.flatShading = true; m.needsUpdate = true;
     }
   });
   // --- menara sinyal: rangka baja 3 kaki di arah pegunungan utara ---
