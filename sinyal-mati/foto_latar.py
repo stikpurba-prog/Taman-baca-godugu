@@ -3,7 +3,8 @@
 Jalankan dari root repo setelah pasang_sinyal.py."""
 import http.server, pathlib, threading
 from playwright.sync_api import sync_playwright
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
+import numpy as np
 
 root = pathlib.Path(__file__).parent.parent
 out = root / 'sinyal-mati' / 'latar'
@@ -26,6 +27,12 @@ with sync_playwright() as pw:
         pg.evaluate('n => window.sinyalView(n)', nama)
         pg.wait_for_timeout(500)
         pg.screenshot(path=str(out / f'{nama}.png'), timeout=600000)
+        # grade: kalem, sedikit terang, bayangan lembut, detail dihaluskan
+        im = Image.open(out / f'{nama}.png').convert('RGB')
+        a = np.asarray(im).astype(np.float32); abu = a.mean(axis=2, keepdims=True)
+        a = np.clip((abu + (a - abu) * 0.52) * 1.05 + 6, 0, 255)
+        im = ImageEnhance.Contrast(Image.fromarray(a.astype(np.uint8))).enhance(0.94)
+        im.filter(ImageFilter.GaussianBlur(0.7)).save(out / f'{nama}.png')
         print('jadi', nama, flush=True)
     br.close()
 

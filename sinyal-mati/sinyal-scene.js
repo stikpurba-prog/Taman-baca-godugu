@@ -5,31 +5,11 @@ async function siapkanSinyal() {
   // SALINAN khusus latar Sinyal Mati: file maps asli tidak diubah.
   renderer.toneMappingExposure = 1.22;
   sun.intensity = 1.55;
-  // ringan, tidak perlu detail sekali: tekstur dilepas di salinan, warna rata kalem
-  const palet = [
-    [/daun|leaf|pohon|tree|rumput|grass|semak|hedge/i, 0x7ba468],
-    [/atap|roof|genteng/i, 0xa9765c],
-    [/kayu|wood|papan|bambu/i, 0xa97c50],
-    [/aspal|jalan|road/i, 0x8d9299],
-    [/dinding|tembok|wall|plester/i, 0xe9e0cd],
-    [/bata|brick/i, 0xb58a72],
-    [/kaca|jendela|glass/i, 0x3d5266],
-    [/tanah|ground|sawah|ladang/i, 0xa9b184],
-  ];
   scene.traverse(o => {
-    if (!o.material) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    for (const m of mats) {
-      const nama = (m.name || '') + ' ' + (o.name || '');
-      const cocok = palet.find(([re]) => re.test(nama));
-      if (m.map) { m.map = null; }
-      if (cocok && m.color) m.color.setHex(cocok[1]);
-      else if (m.color) {
-        const c = m.color, abu = (c.r + c.g + c.b) / 3;
-        if (abu > .92) c.setHex(0xe6ddca);
-        else c.setRGB(c.r + (abu - c.r) * .35, c.g + (abu - c.g) * .35, c.b + (abu - c.b) * .35);
-      }
-      m.roughness = 1; m.flatShading = true; m.needsUpdate = true;
+    if (o.material && o.material.color) {
+      const c = o.material.color, abu = (c.r + c.g + c.b) / 3;
+      c.setRGB(c.r + (abu - c.r) * .28, c.g + (abu - c.g) * .28, c.b + (abu - c.b) * .28);
+      o.material.roughness = 1;
     }
   });
   // --- menara sinyal: rangka baja 3 kaki di arah pegunungan utara ---
@@ -95,20 +75,20 @@ async function siapkanSinyal() {
   balok(1.6,.08,.9,kayu,-30.5,.62,-30.8,.2); // meja
   for(const dx of [-.7,.7]) for(const dz of [-.35,.35]) balok(.08,.6,.08,kayu2,-30.5+dx,.3,-30.8+dz);
   // lampu teras joglo + balai (bola hangat, tangkai)
-  for(const [x,y,z] of [[-72.2,2.9,-10.6],[-33,3.1,-30.2]]){
+  for(const [x,y,z] of [[-74.9,2.55,-10.15],[-33,3.0,-30.4]]){
     balok(.05,.5,.05,kayu2,x,y+.35,z);
     const bola=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),
       new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc46b,emissiveIntensity:.85,roughness:1}));
     bola.position.set(x,y,z); scene.add(bola);
   }
   // benda lapisan depan tepi frame: pot tanaman + tiang
-  for(const [x,z] of [[-77.5,-6.2],[4.2,70.5]]){
-    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,.42,10),
+  for(const [x,z] of [[-78.6,-5.4],[3.4,66.8]]){
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.3,10),
       new THREE.MeshStandardMaterial({color:0xb56a4a,roughness:1,flatShading:true}));
-    pot.position.set(x,.21,z); pot.castShadow=true; scene.add(pot);
-    const daun=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,0),
+    pot.position.set(x,.15,z); pot.castShadow=true; scene.add(pot);
+    const daun=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),
       new THREE.MeshStandardMaterial({color:0x7ba468,roughness:1,flatShading:true}));
-    daun.position.set(x,.85,z); daun.castShadow=true; scene.add(daun);
+    daun.position.set(x,.55,z); daun.castShadow=true; scene.add(daun);
   }
   const KANDIDAT = {
     // adegan 1: kampung + menara
