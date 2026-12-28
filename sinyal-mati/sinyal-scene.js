@@ -19,6 +19,7 @@ async function siapkanSinyal() {
       // pagar tanaman depan joglo + pagar kayu depan warkop: sembunyikan di salinan
       if (c.x > -81 && c.x < -70 && c.z > -22 && c.z < -4 && c.y < 1.3 && uk.y > .5 && (uk.x > 1.5 || uk.z > 2)) o.visible = false;
       if (c.x > 2 && c.x < 7 && Math.abs(c.z - 76) < 7.5 && c.y < 1.3 && uk.y > .4) o.visible = false;
+      if (c.x > 4 && c.x < 10 && Math.abs(c.z - 76) < 2 && c.y > 2 && c.y < 3.6 && uk.z > 4 && uk.y > 1) o.visible = false;
     }
   });
   sun.intensity = 1.55;
