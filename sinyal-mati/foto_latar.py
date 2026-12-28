@@ -30,9 +30,21 @@ with sync_playwright() as pw:
         # grade: kalem, sedikit terang, bayangan lembut, detail dihaluskan
         im = Image.open(out / f'{nama}.png').convert('RGB')
         a = np.asarray(im).astype(np.float32); abu = a.mean(axis=2, keepdims=True)
-        a = np.clip((abu + (a - abu) * 0.52) * 1.14 + 14, 0, 255)
+        a = np.clip((abu + (a - abu) * 0.82) * 1.03 + 4, 0, 255)
         im = ImageEnhance.Contrast(Image.fromarray(a.astype(np.uint8))).enhance(0.94)
-        im.filter(ImageFilter.GaussianBlur(0.7)).save(out / f'{nama}.png')
+        im = im.filter(ImageFilter.GaussianBlur(0.7))
+        if nama == 'contohWarkop':
+            from PIL import ImageFont
+            d = ImageDraw.Draw(im)
+            d.rectangle([90, 120, 1830, 500], fill=(90, 58, 46), outline=(217, 183, 124), width=8)
+            try:
+                fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 150)
+                fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 72)
+            except Exception:
+                fb = fs = ImageFont.load_default()
+            d.text((960, 230), 'WARKOP RUSDI', font=fb, fill=(243, 233, 210), anchor='mm')
+            d.text((960, 400), 'kopi tubruk - gorengan - indomie', font=fs, fill=(243, 233, 210), anchor='mm')
+        im.save(out / f'{nama}.png')
         print('jadi', nama, flush=True)
     br.close()
 

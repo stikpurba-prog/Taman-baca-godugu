@@ -102,17 +102,6 @@ async function siapkanSinyal() {
     new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: .35 }));
   hp.position.set(-74.6, 1.62, -13); scene.add(hp); window.__hp = hp;
 
-  const kanvasPapan = document.createElement('canvas'); kanvasPapan.width = 1024; kanvasPapan.height = 256;
-  const xp = kanvasPapan.getContext('2d');
-  xp.fillStyle = '#5a3a2e'; xp.fillRect(0, 0, 1024, 256);
-  xp.strokeStyle = '#d9b77c'; xp.lineWidth = 10; xp.strokeRect(18, 18, 988, 220);
-  xp.fillStyle = '#f3e9d2'; xp.textAlign = 'center';
-  xp.font = 'bold 92px sans-serif'; xp.fillText('WARKOP RUSDI', 512, 118);
-  xp.font = '44px sans-serif'; xp.fillText('kopi tubruk - gorengan - indomie', 512, 196);
-  const papanBaru = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.55),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kanvasPapan) }));
-  papanBaru.position.set(4.6, 2.75, 76); papanBaru.rotation.y = -Math.PI / 2;
-  scene.add(papanBaru);
 
   // tambahan naskah: rak buku, tikar, meja, lampu teras di balai desa; benda lapisan depan di tepi frame
   const kayu = new THREE.MeshStandardMaterial({ color: 0xa97c50, roughness: 1, flatShading: true });
