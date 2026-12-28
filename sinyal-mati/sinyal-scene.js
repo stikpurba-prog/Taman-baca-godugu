@@ -2,6 +2,16 @@
 // Adegan 1: kampung pagi dari maps asli + menara sinyal di bukit utara, lampu MATI.
 // Adegan 2: Bu Lastri (sprite 27_ibu asli) depan joglo barat, tangan terangkat.
 async function siapkanSinyal() {
+  // SALINAN khusus latar Sinyal Mati: file maps asli tidak diubah.
+  renderer.toneMappingExposure = 1.22;
+  sun.intensity = 1.55;
+  scene.traverse(o => {
+    if (o.material && o.material.color) {
+      const c = o.material.color, abu = (c.r + c.g + c.b) / 3;
+      c.setRGB(c.r + (abu - c.r) * .28, c.g + (abu - c.g) * .28, c.b + (abu - c.b) * .28);
+      o.material.roughness = 1;
+    }
+  });
   // --- menara sinyal: rangka baja 3 kaki di arah pegunungan utara ---
   const baja = new THREE.MeshStandardMaterial({ color: 0x4a5058, roughness: .6, metalness: .4 });
   const menara = new THREE.Group();
@@ -49,6 +59,37 @@ async function siapkanSinyal() {
     new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: .35 }));
   hp.position.set(-74.6, 1.62, -13); scene.add(hp); window.__hp = hp;
 
+  // tambahan naskah: rak buku, tikar, meja, lampu teras di balai desa; benda lapisan depan di tepi frame
+  const kayu = new THREE.MeshStandardMaterial({ color: 0xa97c50, roughness: 1, flatShading: true });
+  const kayu2 = new THREE.MeshStandardMaterial({ color: 0x8a6238, roughness: 1, flatShading: true });
+  const balok = (w,h,d,mat,x,y,z,ry=0) => { const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z); m.rotation.y=ry; m.castShadow=m.receiveShadow=true; scene.add(m); return m; };
+  // rak buku di teras balai (-33,-34)
+  balok(2.2,1.7,.45,kayu,-36.5,.85,-31.5,.5);
+  const warnaBuku=[0xc46a5a,0x6a8ab5,0xd9b36c,0x7d9a6e,0xa88ab5];
+  for(let r=0;r<3;r++) for(let i=0;i<6;i++){
+    const b=balok(.24,.4,.3,new THREE.MeshStandardMaterial({color:warnaBuku[(i+r)%5],roughness:1,flatShading:true}),
+      -37.25+i*.32,.42+r*.52,-31.15-i*.17,.5);
+  }
+  balok(3.2,.05,2.2,new THREE.MeshStandardMaterial({color:0xc4a460,roughness:1,flatShading:true}),-33,.06,-29.5,.2); // tikar
+  balok(1.6,.08,.9,kayu,-30.5,.62,-30.8,.2); // meja
+  for(const dx of [-.7,.7]) for(const dz of [-.35,.35]) balok(.08,.6,.08,kayu2,-30.5+dx,.3,-30.8+dz);
+  // lampu teras joglo + balai (bola hangat, tangkai)
+  for(const [x,y,z] of [[-72.2,2.9,-10.6],[-33,3.1,-30.2]]){
+    balok(.05,.5,.05,kayu2,x,y+.35,z);
+    const bola=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),
+      new THREE.MeshStandardMaterial({color:0xffe2a0,emissive:0xffc46b,emissiveIntensity:.85,roughness:1}));
+    bola.position.set(x,y,z); scene.add(bola);
+  }
+  // benda lapisan depan tepi frame: pot tanaman + tiang
+  for(const [x,z] of [[-77.5,-6.2],[4.2,70.5]]){
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.3,.22,.42,10),
+      new THREE.MeshStandardMaterial({color:0xb56a4a,roughness:1,flatShading:true}));
+    pot.position.set(x,.21,z); pot.castShadow=true; scene.add(pot);
+    const daun=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,0),
+      new THREE.MeshStandardMaterial({color:0x7ba468,roughness:1,flatShading:true}));
+    daun.position.set(x,.85,z); daun.castShadow=true; scene.add(daun);
+  }
   const KANDIDAT = {
     // adegan 1: kampung + menara
     a1a: { cam: [16, 13, 26], look: [-42, 24, -182], fokus: [-30, 0, -80], radius: 470 },
@@ -69,8 +110,11 @@ async function siapkanSinyal() {
     latarFsedang: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180 },
     latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
     latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
+    contohJoglo: { cam: [-80.2, 1.7, -7.8], look: [-71, 1.45, -13], fokus: [-74, 0, -13], radius: 170 },
+    contohWarkop: { cam: [2.8, 1.7, 68.2], look: [11.7, 1.5, 76], fokus: [11.7, 0, 76], radius: 180 },
   };
   window.sinyalView = async (nama) => {
+    buLastri.visible = false; bayang.visible = false; hp.visible = false;
     const v = KANDIDAT[nama];
     applyMode(v.mode || 'pagi');
     const fokus = new THREE.Vector3(...v.fokus);
