@@ -110,7 +110,7 @@ async function siapkanSinyal() {
   xp.font = '44px sans-serif'; xp.fillText('kopi tubruk - gorengan - indomie', 512, 196);
   const papanBaru = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.85),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kanvasPapan) }));
-  papanBaru.position.set(8.15, 2.75, 76); papanBaru.rotation.y = -Math.PI / 2;
+  papanBaru.position.set(6.7, 2.75, 76); papanBaru.rotation.y = -Math.PI / 2;
   scene.add(papanBaru);
 
   // tambahan naskah: rak buku, tikar, meja, lampu teras di balai desa; benda lapisan depan di tepi frame
