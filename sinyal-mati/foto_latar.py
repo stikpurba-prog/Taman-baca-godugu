@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         # grade: kalem, sedikit terang, bayangan lembut, detail dihaluskan
         im = Image.open(out / f'{nama}.png').convert('RGB')
         a = np.asarray(im).astype(np.float32); abu = a.mean(axis=2, keepdims=True)
-        a = np.clip((abu + (a - abu) * 0.52) * 1.05 + 6, 0, 255)
+        a = np.clip((abu + (a - abu) * 0.52) * 1.14 + 14, 0, 255)
         im = ImageEnhance.Contrast(Image.fromarray(a.astype(np.uint8))).enhance(0.94)
         im.filter(ImageFilter.GaussianBlur(0.7)).save(out / f'{nama}.png')
         print('jadi', nama, flush=True)

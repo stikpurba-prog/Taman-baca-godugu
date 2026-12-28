@@ -3,7 +3,14 @@
 // Adegan 2: Bu Lastri (sprite 27_ibu asli) depan joglo barat, tangan terangkat.
 async function siapkanSinyal() {
   // SALINAN khusus latar Sinyal Mati: file maps asli tidak diubah.
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.34;
+  hemi.intensity = 1.35;
+  scene.traverse(o => {
+    const nama = (o.name || '').toLowerCase();
+    const pos = new THREE.Vector3(); o.getWorldPosition(pos);
+    const dekatWarkop = Math.abs(pos.x - 8) < 9 && Math.abs(pos.z - 76) < 9;
+    if (dekatWarkop && /pagar|fence|pohon|tree/.test(nama)) o.visible = false;
+  });
   sun.intensity = 1.55;
   scene.traverse(o => {
     if (o.material && o.material.color) {
@@ -110,8 +117,8 @@ async function siapkanSinyal() {
     latarFsedang: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180 },
     latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
     latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
-    contohJoglo: { cam: [-80.2, 1.7, -7.8], look: [-71, 1.45, -13], fokus: [-74, 0, -13], radius: 170 },
-    contohWarkop: { cam: [2.8, 1.7, 68.2], look: [11.7, 1.5, 76], fokus: [11.7, 0, 76], radius: 180 },
+    contohJoglo: { cam: [-76.2, 1.6, -9.6], look: [-68, 1.35, -13.6], fokus: [-72, 0, -13], radius: 170 },
+    contohWarkop: { cam: [5.6, 1.6, 76], look: [12.2, 1.45, 76], fokus: [11.7, 0, 76], radius: 180 },
   };
   window.sinyalView = async (nama) => {
     buLastri.visible = false; bayang.visible = false; hp.visible = false;
