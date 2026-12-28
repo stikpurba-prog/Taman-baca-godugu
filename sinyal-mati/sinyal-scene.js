@@ -22,11 +22,35 @@ async function siapkanSinyal() {
     }
   });
   sun.intensity = 1.55;
+  // gaya referensi Bos: low-poly polos matte, warna rata kalem.
+  // Warna tiap permukaan diambil dari rata-rata tekstur aslinya, lalu tekstur dilepas.
+  const kanvasRata = document.createElement('canvas'); kanvasRata.width = kanvasRata.height = 8;
+  const ctxRata = kanvasRata.getContext('2d', { willReadFrequently: true });
+  const warnaRata = (tex) => {
+    try {
+      ctxRata.drawImage(tex.image, 0, 0, 8, 8);
+      const d = ctxRata.getImageData(0, 0, 8, 8).data;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+      if (!n) return null;
+      return new THREE.Color(r / n / 255, g / n / 255, b / n / 255);
+    } catch (e) { return null; }
+  };
   scene.traverse(o => {
-    if (o.material && o.material.color) {
-      const c = o.material.color, abu = (c.r + c.g + c.b) / 3;
-      c.setRGB(c.r + (abu - c.r) * .28, c.g + (abu - c.g) * .28, c.b + (abu - c.b) * .28);
-      o.material.roughness = 1;
+    if (!o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (m.map && m.map.image) {
+        const rata = warnaRata(m.map);
+        if (rata && m.color) m.color.copy(rata);
+        m.map = null;
+      }
+      if (m.color) {
+        const c = m.color, abu = (c.r + c.g + c.b) / 3;
+        c.setRGB(c.r + (abu - c.r) * .22, c.g + (abu - c.g) * .22, c.b + (abu - c.b) * .22);
+        c.multiplyScalar(1.18);
+      }
+      m.roughness = 1; m.flatShading = true; m.needsUpdate = true;
     }
   });
   // --- menara sinyal: rangka baja 3 kaki di arah pegunungan utara ---
