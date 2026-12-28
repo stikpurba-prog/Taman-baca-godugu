@@ -40,7 +40,8 @@ async function siapkanSinyal() {
     if (!o.material) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
-      if (m.map && m.map.image) {
+      const papan = /papan|sign|nama/i.test(o.name || '');
+      if (!papan && m.map && m.map.image) {
         const rata = warnaRata(m.map);
         if (rata && m.color) m.color.copy(rata);
         m.map = null;
@@ -48,7 +49,7 @@ async function siapkanSinyal() {
       if (m.color) {
         const c = m.color, abu = (c.r + c.g + c.b) / 3;
         c.setRGB(c.r + (abu - c.r) * .22, c.g + (abu - c.g) * .22, c.b + (abu - c.b) * .22);
-        c.multiplyScalar(1.18);
+        c.multiplyScalar(1.04);
       }
       m.roughness = 1; m.flatShading = true; m.needsUpdate = true;
     }
