@@ -17,7 +17,7 @@ async function siapkanSinyal() {
       const c = bb.getCenter(new THREE.Vector3());
       const uk = bb.getSize(new THREE.Vector3());
       // pagar tanaman depan joglo + pagar kayu depan warkop: sembunyikan di salinan
-      if (c.x > -79 && c.x < -72.5 && c.z > -19 && c.z < -7 && c.y < 1.3 && uk.y > .5 && uk.x > 1.5) o.visible = false;
+      if (c.x > -81 && c.x < -70 && c.z > -22 && c.z < -4 && c.y < 1.3 && uk.y > .5 && (uk.x > 1.5 || uk.z > 2)) o.visible = false;
       if (c.x > 2 && c.x < 7 && Math.abs(c.z - 76) < 7.5 && c.y < 1.3 && uk.y > .4) o.visible = false;
     }
   });
@@ -127,7 +127,7 @@ async function siapkanSinyal() {
     latarFsedang: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180 },
     latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
     latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
-    contohJoglo: { cam: [-76.2, 1.6, -9.6], look: [-68, 1.35, -13.6], fokus: [-72, 0, -13], radius: 170 },
+    contohJoglo: { cam: [-74.8, 1.6, -9.8], look: [-68, 1.35, -13.6], fokus: [-72, 0, -13], radius: 170 },
     contohWarkop: { cam: [1.8, 1.65, 76], look: [12.2, 1.7, 76], fokus: [11.7, 0, 76], radius: 180 },
   };
   window.sinyalView = async (nama) => {
