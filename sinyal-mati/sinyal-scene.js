@@ -49,8 +49,8 @@ async function siapkanSinyal() {
       }
       if (m.color) {
         const c = m.color, abu = (c.r + c.g + c.b) / 3;
-        c.setRGB(c.r + (abu - c.r) * .22, c.g + (abu - c.g) * .22, c.b + (abu - c.b) * .22);
-        c.setRGB(Math.min(1,c.r*1.22), Math.min(1,c.g*1.08), c.b*0.82);
+        c.setRGB(c.r + (abu - c.r) * .06, c.g + (abu - c.g) * .06, c.b + (abu - c.b) * .06);
+        c.setRGB(Math.min(1,c.r*1.30), Math.min(1,c.g*1.16), Math.min(1,c.b*0.95));
       }
       m.roughness = 1; m.flatShading = true; m.needsUpdate = true;
     }

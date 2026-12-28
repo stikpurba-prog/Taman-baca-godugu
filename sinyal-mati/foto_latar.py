@@ -15,7 +15,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8124), lambda *a, **k: H(*a, directory=str(root), **k))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-VIEWS = ['bukuJalan', 'bukuPosRonda']
+VIEWS = ['contohJoglo', 'contohWarkop', 'bukuBalai', 'bukuBalaiMalam', 'bukuJalan', 'bukuPosRonda']
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     pg = br.new_page(viewport={'width': 1920, 'height': 1080})
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         # grade: kalem, sedikit terang, bayangan lembut, detail dihaluskan
         im = Image.open(out / f'{nama}.png').convert('RGB')
         a = np.asarray(im).astype(np.float32); abu = a.mean(axis=2, keepdims=True)
-        a = np.clip((abu + (a - abu) * 0.82) * 1.03 + 4, 0, 255)
+        a = np.clip((abu + (a - abu) * 1.08) * 1.06 + 6, 0, 255)
         im = ImageEnhance.Contrast(Image.fromarray(a.astype(np.uint8))).enhance(0.94)
         im = im.filter(ImageFilter.GaussianBlur(0.7))
         if nama == 'contohWarkop':
