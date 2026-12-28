@@ -5,7 +5,7 @@ async function siapkanSinyal() {
   // --- menara sinyal: rangka baja 3 kaki di arah pegunungan utara ---
   const baja = new THREE.MeshStandardMaterial({ color: 0x4a5058, roughness: .6, metalness: .4 });
   const menara = new THREE.Group();
-  const TINGGI = 42;
+  const TINGGI = 56;
   for (let k = 0; k < 3; k++) {
     const a = k / 3 * Math.PI * 2;
     const kaki = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, TINGGI, 6), baja);
@@ -29,7 +29,7 @@ async function siapkanSinyal() {
   const lampuMati = new THREE.Mesh(new THREE.SphereGeometry(.85, 16, 12),
     new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: .8 })); // abu, tanpa cahaya = mati
   lampuMati.position.y = TINGGI + 7.4; menara.add(lampuMati);
-  menara.position.set(-58, 6, -215);   // di lereng arah pegunungan utara maps
+  menara.position.set(-46, 4, -182);   // di lereng arah pegunungan utara maps
   scene.add(menara);
 
   // --- Bu Lastri sprite asli depan joglo barat ---
@@ -40,21 +40,24 @@ async function siapkanSinyal() {
   const px = 1.7 / 310;
   const geo = new THREE.PlaneGeometry(200 * px, 340 * px); geo.translate(0, 156 * px, 0);
   const buLastri = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaTest: .4, side: THREE.DoubleSide, toneMapped: false, fog: false }));
-  buLastri.position.set(-78.7, .03, -13);
+  buLastri.position.set(-74.6, .03, -13);
   const bayang = new THREE.Mesh(new THREE.CircleGeometry(.32, 20),
     new THREE.MeshBasicMaterial({ color: 0x14301c, transparent: true, opacity: .34, depthWrite: false }));
-  bayang.rotation.x = -Math.PI / 2; bayang.scale.y = .55; bayang.position.set(-78.7, .025, -13);
+  bayang.rotation.x = -Math.PI / 2; bayang.scale.y = .55; bayang.position.set(-74.6, .025, -13);
   scene.add(buLastri, bayang);
+  const hp = new THREE.Mesh(new THREE.BoxGeometry(.09, .17, .02),
+    new THREE.MeshStandardMaterial({ color: 0x14181d, roughness: .35 }));
+  hp.position.set(-74.6, 1.62, -13); scene.add(hp);
 
   const KANDIDAT = {
     // adegan 1: kampung + menara
-    a1a: { cam: [46, 42, 96], look: [-34, 14, -170], fokus: [-20, 0, -60], radius: 470 },
-    a1b: { cam: [0, 26, 40], look: [-40, 20, -210], fokus: [-30, 0, -80], radius: 470 },
-    a1c: { cam: [-6, 64, 150], look: [-30, 8, -150], fokus: [-15, 0, -40], radius: 470 },
-    a1d: { cam: [70, 20, -40], look: [-58, 30, -215], fokus: [-40, 0, -120], radius: 470 },
-    // adegan 2: Bu Lastri depan joglo
-    a2a: { cam: [-86.5, 2.0, -8.5], look: [-78.7, 1.15, -13], fokus: [-78.7, 0, -13], radius: 170 },
-    a2b: { cam: [-84.5, 1.7, -16.5], look: [-78.7, 1.1, -13], fokus: [-78.7, 0, -13], radius: 170 },
+    a1a: { cam: [16, 13, 26], look: [-42, 24, -182], fokus: [-30, 0, -80], radius: 470 },
+    a1b: { cam: [-2, 7, -30], look: [-46, 30, -182], fokus: [-35, 0, -100], radius: 470 },
+    a1c: { cam: [34, 30, 70], look: [-40, 18, -170], fokus: [-20, 0, -60], radius: 470 },
+    a1d: { cam: [-20, 4.5, -86], look: [-46, 34, -182], fokus: [-40, 0, -130], radius: 470 },
+    // adegan 2: Bu Lastri di teras joglo, HP terangkat
+    a2a: { cam: [-81.5, 1.9, -9.2], look: [-74.6, 1.15, -13], fokus: [-74.6, 0, -13], radius: 170 },
+    a2b: { cam: [-80.5, 1.6, -16.8], look: [-74.6, 1.1, -13], fokus: [-74.6, 0, -13], radius: 170 },
   };
   window.sinyalView = async (nama) => {
     const v = KANDIDAT[nama];
@@ -67,6 +70,9 @@ async function siapkanSinyal() {
     sun.position.set(fokus.x - 60, 150, fokus.z + 48); sun.target.position.copy(fokus); sun.target.updateMatrixWorld();
     setSkyTime(2);
     buLastri.rotation.y = Math.atan2(camera.position.x - buLastri.position.x, camera.position.z - buLastri.position.z);
+    hp.rotation.y = buLastri.rotation.y;
+    hp.position.set(buLastri.position.x + Math.cos(buLastri.rotation.y) * .34, 1.66,
+                    buLastri.position.z - Math.sin(buLastri.rotation.y) * .34);
     for (const id of ['judul', 'info', 'fade']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
     renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
     return nama;
