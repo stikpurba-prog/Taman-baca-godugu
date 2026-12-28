@@ -4,12 +4,14 @@
 async function siapkanSinyal() {
   // SALINAN khusus latar Sinyal Mati: file maps asli tidak diubah.
   renderer.toneMappingExposure = 1.34;
-  hemi.intensity = 1.35;
+  hemi.intensity = 1.65;
   scene.traverse(o => {
     const nama = (o.name || '').toLowerCase();
     const pos = new THREE.Vector3(); o.getWorldPosition(pos);
     const dekatWarkop = Math.abs(pos.x - 8) < 9 && Math.abs(pos.z - 76) < 9;
+    const dekatJoglo = Math.abs(pos.x + 74) < 7 && Math.abs(pos.z + 13) < 7;
     if (dekatWarkop && /pagar|fence|pohon|tree/.test(nama)) o.visible = false;
+    if (dekatJoglo && /pagar|semak|hedge/.test(nama)) o.visible = false;
   });
   sun.intensity = 1.55;
   scene.traverse(o => {
@@ -118,7 +120,7 @@ async function siapkanSinyal() {
     latarFdekat: { cam: [-41.5, 1.95, -26.5], look: [-33, 1.7, -34], fokus: [-33, 0, -34], radius: 170 },
     latarG: { cam: [-48, 2.7, -19], look: [-33, 2.1, -34], fokus: [-33, 0, -34], radius: 180, mode: 'malam' },
     contohJoglo: { cam: [-76.2, 1.6, -9.6], look: [-68, 1.35, -13.6], fokus: [-72, 0, -13], radius: 170 },
-    contohWarkop: { cam: [5.6, 1.6, 76], look: [12.2, 1.45, 76], fokus: [11.7, 0, 76], radius: 180 },
+    contohWarkop: { cam: [1.8, 1.65, 76], look: [12.2, 1.7, 76], fokus: [11.7, 0, 76], radius: 180 },
   };
   window.sinyalView = async (nama) => {
     buLastri.visible = false; bayang.visible = false; hp.visible = false;
