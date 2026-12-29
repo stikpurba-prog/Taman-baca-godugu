@@ -1,0 +1,28 @@
+name: buku-inkorama
+on:
+  push:
+    branches: [buku-inkorama-v2]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q playwright numpy soundfile scipy opencv-python-headless
+          python3 -m playwright install chromium
+          mkdir -p ~/.cache/inkorama && cd ~/.cache/inkorama && npm init -y >/dev/null && npm i three@0.188.0 @fontsource/poppins@5.3.1 --no-audit --no-fund
+      - name: render
+        run: |
+          cd buku-inkorama
+          for i in 1 2 3 4 5 6; do python3 kit/scripts/render.py proyek video --size 1280x720 --fps 25 --jobs 4 --budget 1500 && break || echo "lanjut potongan $i"; done
+          python3 kit/scripts/sound.py proyek
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 proyek/out/final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buku-inkorama-v2
+          path: buku-inkorama/proyek/out/final.mp4
