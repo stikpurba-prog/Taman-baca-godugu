@@ -1,0 +1,16 @@
+{
+ "title": "Buku di Taman Baca Datang Sendiri",
+ "out": "tes-deepseek-pendek-v1.mp4",
+ "size": "9:16",
+ "look": "block",
+ "music": {
+  "1": "mystery"
+ },
+ "lines": [
+  "nar: Di Taman Baca desa, rak yang longgar tiap pagi bertambah buku baru.",
+  "nar: Tak ada yang mengaku mengantar. Warga pun curiga tuyul.",
+  "galih: Tuyul itu suka mengambil, kok ini malah menambah?"
+ ],
+ "height": 720,
+ "workers": 4
+}
