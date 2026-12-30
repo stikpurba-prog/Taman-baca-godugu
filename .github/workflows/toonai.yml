@@ -14,11 +14,11 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd toonai-tes && python render_berkelahi_v3.py sheet && python render_berkelahi_v3.py video
+      - run: cd toonai-tes && python render_berkelahi_v4.py sheet && python render_berkelahi_v4.py video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: toonai-berkelahi-v3
+          name: toonai-berkelahi-v4
           path: |
-            toonai-tes/adegan-berkelahi-v3.mp4
-            toonai-tes/sheet-berkelahi-v3-cek.jpg
+            toonai-tes/adegan-berkelahi-v4.mp4
+            toonai-tes/sheet-berkelahi-v4-cek.jpg
