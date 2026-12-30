@@ -1,0 +1,38 @@
+name: deepseek-clone-pendek
+on:
+  push:
+    branches: [deepseek-clone-pendek]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright pillow numpy && python -m playwright install --with-deps chromium
+      - name: render pendek
+        working-directory: deepseek-clone/proyek-pendek
+        run: |
+          set +e
+          nproc; free -m | head -2
+          python ../kit/short.py setup 2>&1 | tee render.log
+          python ../kit/short.py timing 2>&1 | tee -a render.log
+          timeout 300 python ../kit/short.py stills 2>&1 | tee -a render.log; echo "stills exit $?" | tee -a render.log
+          for i in 1 2 3 4 5 6; do
+            python ../kit/short.py render --budget 240 2>&1 | tee -a render.log
+            grep -q "ALL READY" render.log && break
+          done
+          if grep -q "ALL READY" render.log; then python ../kit/short.py finish 2>&1 | tee -a render.log; else echo "BELUM ALL READY" | tee -a render.log; fi
+          ls -la; ls -la work | head -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deepseek-clone-pendek-hasil
+          path: |
+            deepseek-clone/proyek-pendek/*.mp4
+            deepseek-clone/proyek-pendek/work/*.jpg
+            deepseek-clone/proyek-pendek/work/*.mp4
+            deepseek-clone/proyek-pendek/render.log
+            deepseek-clone/proyek-pendek/timing.json
+          if-no-files-found: warn
