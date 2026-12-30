@@ -14,11 +14,11 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd toonai-tes && python render_adegan.py sheet && python render_adegan.py video
+      - run: cd toonai-tes && python render_jalan.py sheet && python render_jalan.py video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: toonai-tes
+          name: toonai-jalan
           path: |
-            toonai-tes/adegan-dialog-kata-v1.mp4
-            toonai-tes/sheet-cek.jpg
+            toonai-tes/adegan-jalan-v1.mp4
+            toonai-tes/sheet-jalan-cek.jpg
