@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><script type="module">
+import * as kit from "./kit.js";
+window.boot = async () => { for (const n of ["Sign", "Hand"]) { const f = new FontFace(n, `url(/fonts/${n}.ttf)`); await f.load(); document.fonts.add(f); }
+  const [st, tm, src] = await Promise.all(["/work/story.json", "/work/timing.json", "/work/scenes.js"].map((u, i) => fetch(u).then((r) => (i < 2 ? r.json() : r.text())))); const h = st.height ?? 720, S = st.size === "9:16" ? [h, Math.round((h * 16) / 18) * 2] : [Math.round((h * 16) / 18) * 2, h]; kit.setup(st, tm, ...S);
+  const names = Object.keys(kit); try { new Function(...names, "{" + src + "\n}\n//# sourceURL=scenes.js")(...names.map((n) => kit[n])); } catch (e) { const m = /scenes\.js:(\d+):(\d+)/.exec(e.stack ?? ""); throw new Error((m ? `line ${m[1] - 2}: ` : "") + e.message); } document.body.append(kit.canvas); return { shots: kit.plan(), size: S }; };
+window.pic = (i, t, q, check) => { let c; try { c = kit.frame(i, t, check); } catch (e) { kit.canvas.getContext("2d").reset?.(); const m = /scenes\.js:(\d+)/.exec(e.stack ?? ""); throw new Error((m ? `scenes.js line ${m[1] - 2}: ` : "") + e.message); } return [kit.canvas.toDataURL("image/jpeg", q).slice(23), c]; };
+window.gpu = () => { const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info"); return g ? g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) : "NO WEBGL"; }; window.ready = 1;
+</script>

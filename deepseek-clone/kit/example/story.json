@@ -1,0 +1,32 @@
+{
+  "title": "In This Town, It's Illegal to Open an Umbrella",
+  "out": "umbrella.mp4",
+  "size": "16:9",
+  "height": 720,
+  "town": { "palette": "blue", "landmark": "fountain", "shops": ["BAKERY", "BOOKS", "SHOES", "CAFE"] },
+  "sign": { "icon": "umbrella", "text": "NO|UMBRELLAS" },
+  "music": { "1": "tense", "5": "funny", "9": "mystery", "11": "sad", "14": "rise", "16": "silence", "17": "warm" },
+  "pause": { "3": 0.3, "12": 0.4, "16": 0.6, "20": 0.7 },
+  "lines": [
+    "nar: It starts to rain. So you open your umbrella.",
+    "cop: Freeze! Drop the umbrella!",
+    "nar: Because in this town, opening an umbrella is a crime.",
+    "nar: One umbrella, one hundred days in jail.",
+    "nar: So when it rains, everybody pretends it's sunny.",
+    "nar: The baker sells wet bread. The teacher wears swimming goggles.",
+    "nar: And on television, the weather is always the same.",
+    "reporter: Another beautiful day!",
+    "nar: But one night, in the attic, you find a red one. And inside, there is a name. Rose.",
+    "nar: You ask your granny, and she stops breathing.",
+    "granny: Rose was the mayor's big sister.",
+    "nar: Fifty years ago, in the worst storm ever, she gave him her umbrella and ran for help.",
+    "granny: She never came home.",
+    "nar: So the next morning, you take the red umbrella, and you walk straight to the mayor.",
+    "cop: Arrest that kid!",
+    "mayor: Wait. That's hers.",
+    "nar: And for the first time in fifty years, the mayor isn't standing in the rain.",
+    "nar: Then one umbrella opens. Then ten. Then the whole town.",
+    "nar: She didn't leave him the umbrella so he would hide it.",
+    "nar: What are you still hiding from the rain?"
+  ]
+}

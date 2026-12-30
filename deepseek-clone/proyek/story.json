@@ -1,0 +1,32 @@
+{
+ "title": "Buku di Taman Baca Datang Sendiri",
+ "out": "tes-deepseek.mp4",
+ "size": "9:16",
+ "look": "block",
+ "music": {
+  "1": "mystery",
+  "5": "funny",
+  "8": "funny",
+  "9": "mystery",
+  "11": "sad",
+  "12": "warm",
+  "13": "warm"
+ },
+ "lines": [
+  "nar: Di Taman Baca desa, rak yang longgar tiap pagi bertambah buku baru.",
+  "nar: Tak ada yang mengaku mengantar. Warga pun curiga tuyul.",
+  "galih: Tuyul itu suka mengambil, kok ini malah menambah?",
+  "nadia: Kita selidiki saja. Mulai dari Mas Andi.",
+  "nar: Dugaan Mas Andi gugur: dompetnya cuma berisi dua ribu.",
+  "nar: Buku-buku itu bekas: noda kopi, bau minyak kayu putih, ada catatan utang.",
+  "nar: Malam hari kami mengintai dari balik rak.",
+  "nar: Bayangan bersarung itu ternyata Pak Budi, sarung di kepala karena nyamuk.",
+  "nar: Warga lain juga diam-diam menaruh buku.",
+  "nar: Mereka dengar Taman Baca mau tutup, malu bukunya lama.",
+  "nar: Kabar itu ternyata dari omonganku sendiri, berubah dari mulut ke mulut.",
+  "nar: Akhirnya semua berkumpul. Nama pemberi ditulis di buku.",
+  "nar: Malam terakhir, Galih diam-diam membawa satu-satunya bukunya karena malu."
+ ],
+ "height": 720,
+ "workers": 1
+}

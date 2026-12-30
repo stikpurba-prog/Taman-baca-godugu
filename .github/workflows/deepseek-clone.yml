@@ -1,0 +1,30 @@
+name: deepseek-clone
+on:
+  push:
+    branches: [deepseek-clone]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install playwright pillow numpy && python -m playwright install --with-deps chromium
+      - name: render
+        working-directory: deepseek-clone/proyek
+        run: |
+          python ../kit/short.py setup
+          python ../kit/short.py timing
+          timeout 900 python ../kit/short.py stills || echo STILLS-TIMEOUT
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do python ../kit/short.py render --budget 300 | tee -a render.log; grep -q "ALL READY" render.log && break; done
+          python ../kit/short.py finish
+          ls -la
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deepseek-clone-hasil
+          path: |
+            deepseek-clone/proyek/*.mp4
+            deepseek-clone/proyek/work/*.jpg
+            deepseek-clone/proyek/render.log

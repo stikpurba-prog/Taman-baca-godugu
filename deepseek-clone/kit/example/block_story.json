@@ -1,0 +1,12 @@
+{ "title": "My Sister Returned Me", "out": "returned.mp4", "size": "9:16", "look": "block",
+  "music": { "1": "funny", "5": "sad", "7": "warm" },
+  "lines": [
+    "nar: Yesterday, my sister returned me to the store.",
+    "nar: She still had the receipt.",
+    "leo: You can't return a brother!",
+    "nar: Well. It turns out, she can.",
+    "nar: So I sat next to the lamps, waiting for a new family.",
+    "nar: All day long, nobody even looked at me.",
+    "nar: Then, somebody stopped.",
+    "mia: It's too quiet at home."
+  ] }
