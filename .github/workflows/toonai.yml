@@ -20,5 +20,5 @@ jobs:
         with:
           name: toonai-jalan
           path: |
-            toonai-tes/adegan-jalan-v1.mp4
-            toonai-tes/sheet-jalan-cek.jpg
+            toonai-tes/adegan-jalan-v2.mp4
+            toonai-tes/sheet-jalan-v2-cek.jpg
