@@ -11,6 +11,12 @@ penting tiru channel lain" — tokoh gaya boneka pose berganti per kalimat,
 gerakan besar hanya kejadian penting (menggergaji, pohon tumbang, pagar
 roboh, dialog, membagi keranjang, menyentuh tunggul), sisanya pose berubah
 + kamera bergerak + 22 potongan cepat ala RISATO/Pak Hendra.
+LAYOUT TERKUNCI (perintah Bos 2026-12-31 18:25 WIB): tenda hajatan +
+pawon (empat tungku) + meja prasmanan/kursi hajatan TETAP di SAMPING
+rumah Pak Budi (sisi timur rumahnya), jangan diubah-ubah antarshot dan
+jadi patokan babak berikutnya. Rumah Mbah + pohon mangga di halamannya,
+pagar bambu batas, rumah Pak Budi, tenda+pawon tetap di samping rumahnya.
+Kamera boleh bergerak, benda-benda itu tidak berpindah tempat.
 Subtitle karaoke + musik lembut, tanpa papan nama/teks selain subtitle.
 VO tempo tidak diubah. Pakai: python render_babak1_latar3d.py sheet | video
 """
@@ -164,7 +170,7 @@ function texAtap(warna,garis){return tekstur((g,w,h)=>{g.fillStyle=warna;
 // ---------- tanah & latar ----------
 const tanah=mesh(new THREE.PlaneGeometry(70,44),mat(0xffffff,{map:texRumput}),0,-0.02,-4);
 tanah.rotation.x=-Math.PI/2;tanah.castShadow=false;
-const paving=mesh(new THREE.PlaneGeometry(13.5,17),mat(0xffffff,{map:texPaving}),6.9,0.0,1.6);
+const paving=mesh(new THREE.PlaneGeometry(15.5,18),mat(0xffffff,{map:texPaving}),7.6,0.0,0.8);
 paving.rotation.x=-Math.PI/2;paving.castShadow=false;
 const jalan=mesh(new THREE.PlaneGeometry(2.0,13),mat(0xe6d7ae),-3.4,0.005,1.2);
 jalan.rotation.x=-Math.PI/2;jalan.castShadow=false;
@@ -184,7 +190,7 @@ for(const [cx,cy,cz,s] of [[-11,8.6,-14,1.15],[9,9.6,-16,0.95],[1,10.6,-18,0.8]]
   for(const [dx,dy,r] of [[-1.1,0,0.85],[0,0.35,1.2],[1.15,0,0.9],[0,-0.25,1.0]]){
     const o=sph(r*s,mat(0xffffff,{flatShading:true}),dx*s,dy*s,0,g);o.castShadow=false;}}
 // semak, bunga, rumput tuft
-for(const [x,z] of [[-8.9,-1.6],[-4.3,-2.4],[3.1,-2.9],[9.3,-2.2],[-9.4,2.8],[10.2,4.6]])
+for(const [x,z] of [[-8.9,-1.6],[-4.3,-2.4],[3.1,-2.9],[14.7,-0.8],[-9.4,2.8],[14.9,3.8]])
   ico(0.55,mat(0x2e9e4f,{flatShading:true}),x,0.42,z);
 for(let i=0;i<46;i++){const x=-10+rnd()*8.6,z=-2.6+rnd()*8.4;
   if(Math.abs(x+3.4)<1.2)continue;
@@ -335,8 +341,14 @@ for(const fy of [0.42,0.92]){
   const r=tube([1.65,fy,-3.4],[1.65,fy,4.0],0.038,mat(0xa98a3f),pagar);
   relPagar.push(r);}
 
-// ---------- tenda hajatan ----------
-const tenda=new THREE.Group();tenda.position.set(6.3,0,0.6);tenda.rotation.y=-0.06;scene.add(tenda);
+// ---------- tenda hajatan: TETAP di samping rumah Pak Budi ----------
+// LAYOUT TERKUNCI: rumah Pak Budi berpusat (6.1,-4.9), dinding timur x=8.9.
+// Tenda di sisi timurnya berpusat (11.25,-4.55), diputar 90 derajat
+// memanjang utara-selatan sejajar rumah, muka tenda menghadap timur.
+// Posisi ini jangan diubah-ubah antarshot / babak berikutnya.
+const TENDA_X=11.25,TENDA_Z=-4.55;
+const tenda=new THREE.Group();tenda.position.set(TENDA_X,0,TENDA_Z);
+tenda.rotation.y=Math.PI/2;scene.add(tenda);
 {
   for(const dx of [-2.5,2.5])for(const dz of [-1.7,1.7])
     cyl(0.06,0.06,2.5,mat(0x8a5a34),dx,1.25,dz,tenda,10);
@@ -377,7 +389,10 @@ function buatTungku(x,z){
     u.castShadow=false;uap.push(u);}
   tungkuList.push({g,api,uap,x,z});
   return g;}
-for(let i=0;i<4;i++)buatTungku(3.55+i*1.28,3.55);
+// PAWON TERKUNCI: empat tungku tetap berkelompok 2x2 di ujung selatan
+// tenda, di samping rumah Pak Budi. Jangan dipindah antarshot/babak.
+for(const [tx,tz] of [[10.35,-0.55],[11.65,-0.55],[10.35,0.8],[11.65,0.8]])
+  buatTungku(tx,tz);
 
 // ---------- keranjang ----------
 function buatKeranjang(){
@@ -507,9 +522,9 @@ const JALUR_MBAH=[[0,-2.7,1.05,1.15],[10.75,-2.7,1.05,1.15],[13.2,-5.6,-2.1,-0.5
   [48.89,-2.7,1.05,0.5],[51.5,-5.6,-2.1,-0.5],[54.79,-5.6,-2.1,-0.5],
   [54.8,-3.5,0.7,1.3],[58.6,-1.62,-0.28,1.35],[61.4,-1.62,-0.28,1.2]];
 const JALUR_BUDI=[[0,3.1,1.6,-1.45],[3.3,0.3,0.3,-1.5],[5.94,0.3,0.3,-1.5],
-  [5.95,0.6,0.8,1.2],[8.3,4.55,2.1,0.55],[10.75,4.55,2.1,0.2],[12.5,2.7,2.4,-0.9],
+  [5.95,0.6,0.8,1.2],[8.3,9.85,0.75,0.55],[10.75,9.85,0.75,0.2],[12.5,2.7,2.4,-0.9],
   [14.7,0.9,1.25,1.55],[16.75,0.9,1.25,1.55],[16.76,1.4,2.6,1.35],
-  [18.7,4.6,3.1,-0.7],[18.77,4.6,3.1,-0.7],[18.78,0.3,0.3,-1.5],
+  [18.2,8.8,0.35,-0.7],[18.77,8.8,0.35,-0.7],[18.78,0.3,0.3,-1.5],
   [24.19,0.3,0.3,-1.5],[24.2,2.8,1.9,-1.1],[40.29,2.8,1.9,-1.1],
   [40.3,5.4,2.5,-1.45],[43.26,0.65,0.95,-1.15],[46.5,0.65,0.95,-0.45],
   [48.89,0.65,0.95,-0.45],[48.9,1.6,1.6,1.1],[51.84,4.35,-1.35,2.65],
@@ -573,11 +588,11 @@ function aturTokoh(tok,t,siapa,pos,namaPose){
 const SHOT=[
  [0,3.3,[8.2,3.4,10.2],[5.6,2.7,8.6],[-0.4,1.7,-0.4],[-0.6,1.6,-0.6]],
  [3.3,5.95,[2.9,1.8,4.6],[2.3,1.55,3.9],[-0.7,1.25,-0.8],[-0.75,1.2,-0.9]],
- [5.95,8.3,[0.6,2.6,9.2],[2.6,2.3,8.6],[5.9,1.5,0.4],[6.1,1.5,0.4]],
- [8.3,10.75,[1.7,2.0,6.6],[2.2,2.2,5.9],'budi','budi'],
- [10.75,14.7,[-8.6,4.4,11.2],[6.4,4.1,11.2],[0,1.4,-1.2],[0.4,1.4,-1.2]],
+ [5.95,8.3,[3.2,2.8,10.6],[7.6,2.6,9.2],[8.2,1.5,-1.6],[10.9,1.5,-3.9]],
+ [8.3,10.75,[7.0,2.0,6.0],[7.7,2.2,5.2],'budi','budi'],
+ [10.75,14.7,[-8.6,4.4,11.2],[8.6,4.1,12.2],[0,1.4,-1.2],[1.4,1.4,-1.6]],
  [14.7,16.76,[5.6,2.1,6.8],[4.9,1.85,5.9],[1.35,1.0,0.9],[1.45,0.95,1.1]],
- [16.76,18.78,[9.8,2.7,9.8],[6.0,2.35,9.3],[5.5,0.85,3.35],[5.1,0.85,3.35]],
+ [16.76,18.78,[5.6,2.9,8.8],[7.6,2.5,7.4],[9.6,0.85,0.1],[10.6,0.85,0.1]],
  [18.78,22.08,[-3.9,1.9,4.9],[-3.3,1.65,4.2],[-0.5,1.35,-0.7],[-0.6,1.3,-0.8]],
  [22.08,24.2,[-7.4,3.7,10.8],[-6.5,3.35,10.0],[0.3,1.9,-0.9],[0.6,1.55,-0.8]],
  [24.2,26.6,[-6.0,2.6,7.2],[-5.3,2.35,6.5],[-1.5,1.9,-0.7],[-1.6,1.85,-0.8]],
@@ -636,24 +651,24 @@ window.setTime=function(t){
   awan.position.x=((t*0.14)%3)-1.5;
   hangatEl.style.opacity=(0.13*ramp(t,24.2,25.0)*(1-ramp(t,39.6,40.3))).toFixed(3);
   // tenda berdiri pada kata hajatan
-  const tendaU=ramp(t,6.84,7.6)*(1-ramp(t,23.6,24.2))*(1-ramp(t,40.0,40.3));
-  tenda.visible=tendaU>0.01&&t<48.9;
+  const tendaU=ramp(t,6.84,7.6);
+  tenda.visible=tendaU>0.01;   // sekali berdiri, tetap di samping rumah
   tenda.scale.set(0.6+0.4*tendaU,0.18+0.82*tendaU,0.6+0.4*tendaU);
-  tenda.rotation.z=Math.sin(t*2.2)*0.006;
   // kursi dibawa Budi berjalan ke tenda
   if(dalam(t,[[5.95,8.3]])){
     kursiBawa.visible=true;
     kursiBawa.position.set(posB.x+Math.sin(posB.ry)*0.62,
       0.32+Math.abs(Math.sin(t*2*Math.PI*1.55))*0.06,posB.z+Math.cos(posB.ry)*0.62);
     kursiBawa.rotation.y=posB.ry;}
-  else if(t>=8.3&&t<10.75){kursiBawa.visible=true;
-    kursiBawa.position.set(4.55,0,2.75);kursiBawa.rotation.y=0.2;}
+  else if(t>=8.3){kursiBawa.visible=true;
+    kursiBawa.position.set(9.3,0,0.85);kursiBawa.rotation.y=0.2;}
   else kursiBawa.visible=false;
   // tungku dipindahkan satu-satu + uap + api
   tungkuList.forEach((tk,i)=>{
-    const masuk=ramp(t,16.6+i*0.28,17.7+i*0.28)*(1-ramp(t,23.6,24.2));
-    tk.g.visible=masuk>0.01;
-    tk.g.position.x=tk.x+(1-masuk)*5.2;
+    const masuk=ramp(t,16.6+i*0.28,17.7+i*0.28);
+    tk.g.visible=masuk>0.01;   // sekali masuk pawon, tetap di titik itu
+    tk.g.position.x=tk.x;
+    tk.g.position.z=tk.z+(1-masuk)*3.2;
     tk.g.position.y=Math.sin(t*9+i)*0.05*masuk*(1-masuk)*4;
     tk.api.scale.set(1,0.85+0.3*Math.abs(Math.sin(t*11+i*2)),1);
     tk.uap.forEach((u,j)=>{
@@ -849,7 +864,7 @@ def main():
                 if asal.exists():
                     (ROOT / nama).write_bytes(asal.read_bytes())
                     break
-    scene_html = ROOT / "scene-latar3d.html"
+    scene_html = ROOT / "scene-latar3d-v2.html"
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -875,17 +890,17 @@ def main():
             imgs = []
             for t in times:
                 im = Image.open(io.BytesIO(frame(t))).convert("RGB")
-                im.save(ROOT / f"cek-latar3d-frame-{t:05.1f}.png")
+                im.save(ROOT / f"cek-latar3d-v2-frame-{t:05.1f}.png")
                 imgs.append(im.resize((640, 360)))
                 print("frame sheet", t, flush=True)
             sheet = Image.new("RGB", (640 * 4, 360 * 6), "white")
             for i, im in enumerate(imgs):
                 sheet.paste(im, ((i % 4) * 640, (i // 4) * 360))
-            sheet.save(ROOT / "sheet-babak1-latar3d-cek.jpg", quality=90)
-            print("sheet jadi:", ROOT / "sheet-babak1-latar3d-cek.jpg")
+            sheet.save(ROOT / "sheet-babak1-latar3d-v2-cek.jpg", quality=90)
+            print("sheet jadi:", ROOT / "sheet-babak1-latar3d-v2-cek.jpg")
             br.close()
             return
-        keluar = ROOT / "babak1-latar3d-v1.mp4"
+        keluar = ROOT / "babak1-latar3d-v2.mp4"
         perintah = ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe",
                     "-framerate", str(FPS), "-i", "-", "-i", str(VO)]
         if MUSIK.exists():

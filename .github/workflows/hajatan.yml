@@ -1,4 +1,4 @@
-name: Render Hajatan Mangga Babak 1 Latar-3D
+name: Render Hajatan Mangga Babak 1 Latar-3D v2
 on:
   push:
     branches: [hajatan-mangga]
@@ -19,8 +19,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak1-latar3d-v1
+          name: hajatan-babak1-latar3d-v2
           path: |
-            hajatan/babak1-latar3d-v1.mp4
-            hajatan/sheet-babak1-latar3d-cek.jpg
-            hajatan/cek-latar3d-frame-*.png
+            hajatan/babak1-latar3d-v2.mp4
+            hajatan/sheet-babak1-latar3d-v2-cek.jpg
+            hajatan/cek-latar3d-v2-frame-*.png
