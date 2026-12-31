@@ -521,7 +521,7 @@ def posisi(t):
     """x, terlihat, arah hadap untuk depan/samping kedua tokoh."""
     mbah_depan_x = kunci(t, [(0, 360), (24.2, 400), (29.95, 430), (34.35, 430),
                              (40.3, 360), (48.9, 360), (61.4, 360)])
-    mbah_depan = dalam(t, [(0, 10.75), (14.7, 34.35), (40.3, 48.9)])
+    mbah_depan = dalam(t, [(0, 10.75), (14.7, 34.35), (43.26, 48.9)])
     mbah_samping_x = kunci(t, [(10.75, 430), (13.2, 348), (34.35, 430), (36.6, 352),
                                (37.05, 430), (39.8, 742), (48.9, 392), (51.5, 348),
                                (54.8, 352), (58.6, 452), (61.4, 452)])
@@ -530,7 +530,7 @@ def posisi(t):
     budi_depan_x = kunci(t, [(0, 648), (14.78, 762), (18.78, 648), (40.3, 762),
                              (54.8, 845), (61.4, 845)])
     budi_depan = dalam(t, [(3.3, 5.95), (14.7, 16.76), (18.78, 24.2),
-                           (40.3, 48.9), (54.8, 61.4)])
+                           (43.26, 48.9), (54.8, 61.4)])
     budi_samping_x = kunci(t, [(0, 806), (3.3, 656), (5.95, 752), (8.3, 952),
                                (10.75, 952), (12.5, 762), (14.7, 706),
                                (16.76, 1130), (18.7, 928), (40.3, 902), (43.26, 764),
@@ -664,7 +664,7 @@ def keadaan(t):
         muncul = ramp(t, 32.0 + i * 0.55, 32.5 + i * 0.55)
         dx = dy = 0.0
         if i == 0 and t >= 34.35:      # dibawa Mbah berjalan ke pintu rumahnya
-            dx = pos["mbah_samping_x"] + 66 - 430
+            dx = pos["mbah_samping_x"] - 78 - 430
             dy = -34 + math.sin(t * 2 * math.pi * 1.35) * 5
             muncul *= 1 - ramp(t, 36.3, 36.9)
         elif i == 1 and t >= 37.05:    # dibawa Mbah berjalan ke tetangga
@@ -924,7 +924,6 @@ def main():
             sheet = Image.new("RGB", (640 * 4, 360 * 6), "white")
             for i, im in enumerate(imgs):
                 sheet.paste(im, ((i % 4) * 640, (i // 4) * 360))
-            sheet = sheet.crop((0, 0, 2560, 360 * 6 - 180))
             sheet.save(ROOT / "sheet-babak1-v2-cek.jpg", quality=90)
             print("sheet jadi:", ROOT / "sheet-babak1-v2-cek.jpg")
             br.close()
