@@ -1,4 +1,4 @@
-name: Render Hajatan Mangga Babak 1 Semi-3D
+name: Render Hajatan Mangga Babak 1 Latar-3D
 on:
   push:
     branches: [hajatan-mangga]
@@ -15,12 +15,12 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd hajatan && python render_babak1_semi3d.py sheet && python render_babak1_semi3d.py video
+      - run: cd hajatan && python render_babak1_latar3d.py sheet && python render_babak1_latar3d.py video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak1-semi3d-v1
+          name: hajatan-babak1-latar3d-v1
           path: |
-            hajatan/babak1-semi3d-v1.mp4
-            hajatan/sheet-babak1-semi3d-cek.jpg
-            hajatan/cek-semi3d-frame-*.png
+            hajatan/babak1-latar3d-v1.mp4
+            hajatan/sheet-babak1-latar3d-cek.jpg
+            hajatan/cek-latar3d-frame-*.png
