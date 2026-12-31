@@ -1,6 +1,7 @@
 name: Render Hajatan Mangga Babak 1 v2
 on:
-  workflow_dispatch:
+  push:
+    branches: [hajatan-mangga]
 jobs:
   render:
     runs-on: ubuntu-latest
