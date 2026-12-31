@@ -1,4 +1,4 @@
-name: Render Hajatan Mangga Babak 2 Uji 5 Detik v1
+name: Render Hajatan Mangga Babak 2 Latar-3D v2
 on:
   push:
     branches: [hajatan-mangga]
@@ -6,7 +6,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,12 +15,17 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd hajatan && python render_babak2_uji5detik.py sheet && python render_babak2_uji5detik.py video
+      - run: |
+          cd hajatan
+          python render_babak2_latar3d_v2.py sheet
+          for i in 0 1 2 3 4 5 6 7; do python render_babak2_latar3d_v2.py chunk $i; done
+          python render_babak2_latar3d_v2.py gabung
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak2-uji5detik-v1
+          name: hajatan-babak2-latar3d-v2
           path: |
-            hajatan/babak2-uji5detik-v1.mp4
-            hajatan/sheet-babak2-uji5detik-cek.jpg
-            hajatan/cek-uji5detik-frame-*.png
+            hajatan/babak2-latar3d-v2.mp4
+            hajatan/sheet-babak2-latar3d-v2-cek.jpg
+            hajatan/cek-babak2v2-frame-*.png
+            hajatan/babak2-v2-chunk*.mp4
