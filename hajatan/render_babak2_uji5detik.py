@@ -626,7 +626,7 @@ const gayung=new THREE.Group();scene.add(gayung);
   tube([0.1,0.2,0.1],[0.16,0.02,0.13],0.012,mat(0x5d1010),gayung); } // retak
 const airSiraman=[];
 for(let i=0;i<14;i++){const a=sph(0.03,mat(0x5ec8f2),0,-5,0);a.castShadow=false;airSiraman.push(a);}
-const manggaJatuh=sph(0.19,mat(0xffb703,{roughness:.5}));manggaJatuh.scale.set(0.9,1.24,0.9);
+const manggaJatuh=sph(0.145,mat(0xffb703,{roughness:.5}));manggaJatuh.scale.set(0.9,1.24,0.9);
 const keranjangBibit=buatKeranjang();
 // kamera potongan cepat sudut berubah terus
 // UJI 5 DETIK cara MILO CLIPS: satu tempat, satu kejadian, 3 shot.
@@ -637,9 +637,9 @@ const keranjangBibit=buatKeranjang();
 // Shot 3 (51.2-52.8): kita melihat wajah anak yang menang mengangkat
 //   mangga, karena dia yang dapat; kamera bergegas push-in ke wajah.
 const SHOT=[
- [47.8,49.5,[3.2,2.35,8.7],[3.15,2.32,8.6],[-0.75,2.05,-0.55],[-0.75,1.95,-0.5]],
- [49.5,51.2,[-4.9,1.5,6.3],[-1.3,1.35,5.3],[-1.0,0.95,0.75],[-0.25,0.9,0.6]],
- [51.2,52.81,[1.7,1.6,4.7],[0.95,1.48,3.65],[-0.15,1.02,0.6],[-0.15,1.08,0.6]],
+ [47.8,49.5,[2.4,2.0,7.4],[2.35,1.98,7.3],[-0.85,1.95,-0.4],[-0.85,1.9,-0.35]],
+ [49.5,51.2,[-4.2,1.45,6.6],[-1.6,1.3,5.6],[-0.9,0.9,1.1],[-0.25,0.9,1.15]],
+ [51.2,52.81,[1.15,1.5,4.9],[0.55,1.42,3.9],[-0.2,1.0,1.2],[-0.2,1.05,1.2]],
 ];
 function titikKamera(v,posM,posB){
   if(v==='mbah')return [posM.x,1.25,posM.z];
@@ -672,6 +672,7 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
   const posM=jalur(t,JALUR_MBAH),posB=jalur(t,JALUR_BUDI);
   kamera(t,posM,posB);
   aturTokoh(mbah,t,'mbah',posM,poseLini(t,LINI_MBAH));
+  mbah.root.position.set(-3.7,0,-0.3); mbah.root.scale.setScalar(0.95);
   // Budi dewasa di awal/akhir, anak SD kelas enam di kilas balik tanam
   const skalaBudi=kunci(t,[[0,1],[19.3,1],[20.2,0.62],[41.8,0.62],[42.6,0.85],[62.4,0.85],[63.4,1],[70.9,1]]);
   aturTokoh(budi,t,'budi',posB,poseLini(t,LINI_BUDI),skalaBudi);
@@ -683,8 +684,8 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
   // Anti badan beku: root/badan bergerak duluan, bidang sprite (lengan+kaki
   // di siklus jalan) tiba terlambat 0.09 dtk dan tertinggal di belakang arah
   // lari, bayangan menyusul paling akhir.
-  const anakAwal=[[-2.3,1.05],[-0.4,1.65],[0.85,0.85]];
-  const anakTujuan=[[-1.2,0.9],[-0.15,0.68],[0.42,0.72]];
+  const anakAwal=[[-2.2,1.5],[-0.5,2.05],[0.75,1.35]];
+  const anakTujuan=[[-1.15,1.35],[-0.2,1.28],[0.4,1.2]];
   const anakMulai=[49.88,49.62,49.8], anakSampai=[51.25,51.12,51.2];
   anak.forEach((a,i)=>{
     a.root.visible=true;
@@ -704,7 +705,7 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
     if(i===1&&t>=51.45)nama='budi_tangan_atas'; // mengangkat mangga menang
     if(i!==1&&t>=51.45)nama=(i===0?'mbah_tunjuk':'mbah_bawah');
     a.root.position.set(x,0,z);
-    a.root.scale.setScalar(1);
+    a.root.scale.setScalar(1.12);
     // bidang tertinggal dari badan + condong ke arah lari, lalu tegak lagi
     const tertinggalX=(xL-x)*0.85, tertinggalZ=(zL-z)*0.85;
     let bobY=-0.2*(1-ramp(t,49.55,49.85)); // duduk berteduh lalu berdiri
@@ -777,22 +778,22 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
   // (49.04), mendarat 49.55 dengan pantul + debu, lalu diangkat yang menang
   manggaJatuh.visible=true;
   if(t<49.04){
-    manggaJatuh.position.set(-0.15+Math.sin(t*2.6)*0.05,3.32+Math.sin(t*3.4)*0.03,0.55);
+    manggaJatuh.position.set(-0.2+Math.sin(t*2.6)*0.05,3.2+Math.sin(t*3.4)*0.03,1.1);
     manggaJatuh.rotation.z=Math.sin(t*2.6)*0.3;
   } else if(t<49.55){
     const u=clamp((t-49.04)/0.51);
-    manggaJatuh.position.set(-0.15,3.32-u*u*3.12,0.55);
+    manggaJatuh.position.set(-0.2,3.2-u*u*3.05,1.1);
     manggaJatuh.rotation.z=u*2.2;
   } else if(t<51.12){
     const pantul=Math.abs(Math.sin((t-49.55)*Math.PI*3.2))*0.16*Math.exp(-(t-49.55)*2.6);
-    manggaJatuh.position.set(-0.15+Math.min((t-49.55)*0.05,0.04),0.2+pantul,0.55);
+    manggaJatuh.position.set(-0.2+Math.min((t-49.55)*0.05,0.04),0.16+pantul,1.1);
     manggaJatuh.rotation.z=2.2+(t-49.55)*1.5;
   } else if(t<51.55){
     const u=ramp(t,51.12,51.55);
-    manggaJatuh.position.set(-0.11,lerp(0.2,1.62,u),0.68);
+    manggaJatuh.position.set(-0.16,lerp(0.16,1.5,u),1.28);
     manggaJatuh.rotation.z=lerp(2.2,0.15,u);
   } else {
-    manggaJatuh.position.set(-0.11,1.62+Math.abs(Math.sin((t-51.5)*Math.PI*2.2))*0.06,0.68);
+    manggaJatuh.position.set(-0.16,1.5+Math.abs(Math.sin((t-51.5)*Math.PI*2.2))*0.06,1.28);
     manggaJatuh.rotation.z=0.15+Math.sin(t*4)*0.08;
   }
   debu.forEach((d,i)=>{
@@ -800,8 +801,8 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
     const aktif=(t>=49.55&&t<50.1);
     d.visible=aktif;
     if(aktif){
-      d.position.set(-0.15+Math.cos(i*1.05)*(0.15+u*0.55),0.16+u*0.22,
-                     0.55+Math.sin(i*1.05)*(0.12+u*0.4));
+      d.position.set(-0.2+Math.cos(i*1.05)*(0.15+u*0.55),0.16+u*0.22,
+                     1.1+Math.sin(i*1.05)*(0.12+u*0.4));
       d.scale.setScalar(0.35+u*0.8); d.scale.y=0.4;
       d.material.opacity=0.5*(1-u);
     }
