@@ -778,11 +778,11 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
   // (49.04), mendarat 49.55 dengan pantul + debu, lalu diangkat yang menang
   manggaJatuh.visible=true;
   if(t<49.04){
-    manggaJatuh.position.set(-0.2+Math.sin(t*2.6)*0.05,3.2+Math.sin(t*3.4)*0.03,1.1);
+    manggaJatuh.position.set(-0.2+Math.sin(t*2.6)*0.05,2.9+Math.sin(t*3.4)*0.03,1.35);
     manggaJatuh.rotation.z=Math.sin(t*2.6)*0.3;
   } else if(t<49.55){
     const u=clamp((t-49.04)/0.51);
-    manggaJatuh.position.set(-0.2,3.2-u*u*3.05,1.1);
+    manggaJatuh.position.set(-0.2,2.9-u*u*2.75,1.35-u*0.25);
     manggaJatuh.rotation.z=u*2.2;
   } else if(t<51.12){
     const pantul=Math.abs(Math.sin((t-49.55)*Math.PI*3.2))*0.16*Math.exp(-(t-49.55)*2.6);
@@ -790,10 +790,10 @@ window.setTime=function(uLokal){ const t=uLokal+47.8;
     manggaJatuh.rotation.z=2.2+(t-49.55)*1.5;
   } else if(t<51.55){
     const u=ramp(t,51.12,51.55);
-    manggaJatuh.position.set(-0.16,lerp(0.16,1.5,u),1.28);
+    manggaJatuh.position.set(-0.08,lerp(0.16,1.4,u),1.3);
     manggaJatuh.rotation.z=lerp(2.2,0.15,u);
   } else {
-    manggaJatuh.position.set(-0.16,1.5+Math.abs(Math.sin((t-51.5)*Math.PI*2.2))*0.06,1.28);
+    manggaJatuh.position.set(-0.08,1.4+Math.abs(Math.sin((t-51.5)*Math.PI*2.2))*0.06,1.3);
     manggaJatuh.rotation.z=0.15+Math.sin(t*4)*0.08;
   }
   debu.forEach((d,i)=>{

@@ -15,11 +15,12 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd hajatan && python render_babak2_uji5detik.py sheet
+      - run: cd hajatan && python render_babak2_uji5detik.py sheet && python render_babak2_uji5detik.py video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak2-uji5detik-cek
+          name: hajatan-babak2-uji5detik-v1
           path: |
+            hajatan/babak2-uji5detik-v1.mp4
             hajatan/sheet-babak2-uji5detik-cek.jpg
             hajatan/cek-uji5detik-frame-*.png
