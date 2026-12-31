@@ -1,7 +1,6 @@
-name: Render Hajatan Mangga Babak 1
+name: Render Hajatan Mangga Babak 1 v2
 on:
-  push:
-    branches: [hajatan-mangga]
+  workflow_dispatch:
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -14,11 +13,12 @@ jobs:
       - run: pip install playwright pillow
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: cd hajatan && python render_babak1.py sheet && python render_babak1.py video
+      - run: cd hajatan && python render_babak1_v2.py sheet && python render_babak1_v2.py video
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak1-v1
+          name: hajatan-babak1-v2
           path: |
-            hajatan/babak1-v1.mp4
-            hajatan/sheet-babak1-cek.jpg
+            hajatan/babak1-v2.mp4
+            hajatan/sheet-babak1-v2-cek.jpg
+            hajatan/cek-v2-frame-*.png
