@@ -248,69 +248,133 @@ function kursi(x,z,ry=0,parent=scene){
 kursi(7.75,-2.2,0.5);kursi(9.65,-2.2,-0.5);
 
 // ---------- pohon mangga detail bervolume ----------
+// Perintah Bos: "Pohon nya perbaiki juga" — lebih mirip mangga sungguhan:
+// batang besar beralur kulit kasar, cabang menyebar lebar, kanopi rimbun
+// berlapis daun memanjang menjuntai, buah banyak bertangkai, akar menyebar,
+// bayangan kanopi di tanah. Posisi tetap di halaman Mbah, tidak berpindah.
 const POHON_X=-0.9,POHON_Z=-1.3;
 const pohon=new THREE.Group();pohon.position.set(POHON_X,0,POHON_Z);scene.add(pohon);
-{ // akar menyebar
-  for(let i=0;i<7;i++){const a=i/7*Math.PI*2+0.3;
-    tube([Math.cos(a)*0.22,0.34,Math.sin(a)*0.22],[Math.cos(a)*1.05,0.02,Math.sin(a)*1.05],
-      0.13,mat(0x5d3a20),pohon);}
-  const batang=cyl(0.34,0.58,2.9,mat(0xffffff,{map:texKulit}),0,1.45,0,pohon,16);
-  batang.rotation.z=0.03;
-  for(const [x,y,z,r] of [[0.34,1.5,0.3,0.13],[-0.3,2.05,0.34,0.1],[0.1,0.9,0.52,0.11]]){
-    const m=sph(r,mat(0x4e331f),x,y,z,pohon);m.scale.z=0.55;}
-  // cabang bertingkat
-  const cabang=[[[0,2.7,0],[-1.7,3.9,0.3],0.21],[[0,2.85,0],[1.8,4.0,-0.2],0.2],
-    [[0,2.9,0],[0.35,4.7,-0.4],0.18],[[-0.1,2.45,0.1],[-2.15,3.15,0.7],0.15],
-    [[0.1,2.5,-0.1],[2.25,3.25,0.5],0.15],[[0,2.8,0.15],[-0.9,4.35,0.9],0.13],
-    [[0,2.8,-0.15],[1.05,4.4,-0.95],0.13]];
-  for(const [a,b,r] of cabang)tube(a,b,r,mat(0xffffff,{map:texKulit}),pohon);
-  const ranting=[[[-1.7,3.9,0.3],[-2.5,4.5,0.7]],[[-1.7,3.9,0.3],[-2.2,3.6,1.1]],
-    [[1.8,4.0,-0.2],[2.6,4.6,0.2]],[[1.8,4.0,-0.2],[2.5,3.7,0.6]],
-    [[0.35,4.7,-0.4],[-0.3,5.5,-0.7]],[[0.35,4.7,-0.4],[1.1,5.45,-0.2]],
-    [[-2.15,3.15,0.7],[-2.9,3.5,1.1]],[[2.25,3.25,0.5],[3.0,3.6,0.9]]];
-  for(const [a,b] of ranting)tube(a,b,0.07,mat(0x5d3a20),pohon);
+const matKulit=mat(0xffffff,{map:texKulit});
+const matKulitGelap=mat(0x4e331f),matKulitTerang=mat(0x8a5f36);
+{ // akar permukaan menyebar + buku akar
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+0.25,len=1.15+rnd()*0.45;
+    const mx=Math.cos(a)*len*0.55,mz=Math.sin(a)*len*0.55;
+    tube([Math.cos(a)*0.3,0.42,Math.sin(a)*0.3],[mx,0.14,mz],0.15,matKulit,pohon);
+    tube([mx,0.14,mz],[Math.cos(a)*len,0.02,Math.sin(a)*len],0.09,matKulitGelap,pohon);
+    const buku=sph(0.15,matKulit,mx,0.15,mz,pohon);buku.scale.y=0.65;}
+  // batang besar: pangkal melebar + batang utama
+  cyl(0.47,0.8,0.95,matKulit,0,0.47,0,pohon,18);
+  const batang=cyl(0.37,0.53,2.55,matKulit,0.04,1.95,0,pohon,18);
+  batang.rotation.z=0.035;
+  // alur kulit kasar memanjang mengikuti batang
+  for(let i=0;i<16;i++){const a=i/16*Math.PI*2+rnd()*0.2;
+    const r0=0.72,r1=0.4;
+    tube([Math.cos(a)*r0,0.18,Math.sin(a)*r0],
+         [0.12+Math.cos(a+0.35)*r1,3.05,Math.sin(a+0.35)*r1],
+         0.035+rnd()*0.025,i%2?matKulitGelap:matKulitTerang,pohon);}
+  for(const [x,y,z,r] of [[0.42,1.55,0.34,0.15],[-0.38,2.15,0.36,0.12],
+      [0.14,0.95,0.6,0.13],[-0.5,1.1,-0.28,0.11],[0.3,2.6,-0.34,0.1]]){
+    const m=sph(r,matKulitGelap,x,y,z,pohon);m.scale.z=0.55;
+    const inti=sph(r*0.45,mat(0x2e1d10),x,y,z+0.05,pohon);inti.scale.z=0.4;}
+  // cabang utama menyebar lebar, dua ruas bertekuk alami
+  const cabang=[[[0,2.75,0],[-1.55,3.65,0.35],[-3.05,4.15,0.75],0.23],
+    [[0.05,2.9,0],[1.65,3.8,-0.25],[3.15,4.25,-0.1],0.22],
+    [[0.05,3.0,0],[0.4,4.35,-0.45],[0.55,5.35,-0.7],0.19],
+    [[-0.05,2.5,0.1],[-1.7,3.0,0.85],[-3.2,3.35,1.35],0.17],
+    [[0.1,2.55,-0.1],[1.8,3.1,0.7],[3.3,3.5,1.15],0.17],
+    [[0,2.85,0.15],[-0.95,4.0,1.05],[-1.7,4.75,1.65],0.15],
+    [[0,2.85,-0.15],[1.1,4.05,-1.05],[1.95,4.8,-1.6],0.15],
+    [[-0.05,2.65,-0.1],[-1.5,3.45,-0.95],[-2.75,3.95,-1.55],0.16],
+    [[0.1,2.7,0.05],[1.55,3.5,0.35],[2.9,3.9,0.65],0.14]];
+  for(const [p0,p1,p2,r] of cabang){
+    tube(p0,p1,r,matKulit,pohon);tube(p1,p2,r*0.68,matKulit,pohon);
+    // ranting dari ujung cabang
+    tube(p2,[p2[0]*1.14,p2[1]+0.55,p2[2]+0.3],0.055,matKulitGelap,pohon);
+    tube(p2,[p2[0]*1.1,p2[1]+0.18,p2[2]-0.45],0.05,matKulitGelap,pohon);}
 }
 const kanopi=new THREE.Group();pohon.add(kanopi);
-const pusatKanopi=[[0,4.55,0,1.85],[-1.65,4.05,0.35,1.35],[1.7,4.1,-0.15,1.4],
-  [-2.35,3.35,0.65,1.0],[2.4,3.4,0.45,1.02],[0,3.75,0.75,1.25],[0.2,4.1,-1.0,1.2]];
-const hijau=[0x1e7a3c,0x25934a,0x2fa653,0x35b45c];
+// kanopi payung lebar berlapis: inti gelap, lapisan tengah, pucuk terang
+const pusatKanopi=[[0,4.9,0,1.95],[-1.85,4.35,0.4,1.45],[1.9,4.4,-0.15,1.5],
+  [-2.85,3.7,0.85,1.1],[2.95,3.8,0.65,1.12],[0,4.05,1.0,1.3],[0.25,4.4,-1.25,1.3],
+  [-1.35,4.9,1.25,1.05],[1.5,5.0,-1.15,1.05],[-3.15,3.25,1.3,0.85],
+  [3.3,3.35,1.1,0.88],[0.55,5.55,-0.55,1.1]];
+const hijau=[0x176332,0x1e7a3c,0x25934a,0x2fa653,0x35b45c,0x6abf4b];
+const matDaun=hijau.map(c=>mat(c,{flatShading:true}));
 for(const [x,y,z,r] of pusatKanopi){
-  const o=ico(r,mat(hijau[Math.floor(rnd()*3)],{flatShading:true}),x,y,z,kanopi);
-  o.scale.y=0.82;o.rotation.set(rnd()*3,rnd()*3,rnd()*3);}
-// ratusan helai daun mangga memanjang di permukaan kanopi
-const daunGeo=new THREE.SphereGeometry(0.16,6,5);
-for(let i=0;i<240;i++){
+  const inti=ico(r,matDaun[0],x,y-0.16,z,kanopi);
+  inti.scale.y=0.78;inti.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+  const o=ico(r*0.88,matDaun[1+Math.floor(rnd()*3)],x,y+0.1,z,kanopi);
+  o.scale.y=0.8;o.rotation.set(rnd()*3,rnd()*3,rnd()*3);
+  const pucuk=ico(r*0.52,matDaun[4+Math.floor(rnd()*2)],x+(rnd()-.5)*0.5,
+    y+r*0.52,z+(rnd()-.5)*0.5,kanopi);
+  pucuk.scale.y=0.7;pucuk.rotation.set(rnd()*3,rnd()*3,rnd()*3);}
+// ratusan helai daun mangga memanjang menjuntai di permukaan kanopi
+const daunGeo=new THREE.SphereGeometry(0.17,6,5);
+for(let i=0;i<540;i++){
   const [cx,cy,cz,cr]=pusatKanopi[Math.floor(rnd()*pusatKanopi.length)];
-  const th=rnd()*Math.PI*2,ph=Math.acos(2*rnd()-1);
-  const x=cx+Math.sin(ph)*Math.cos(th)*cr*0.98;
-  const y=cy+Math.cos(ph)*cr*0.8;
-  const z=cz+Math.sin(ph)*Math.sin(th)*cr*0.98;
-  const d=mesh(daunGeo,mat(hijau[Math.floor(rnd()*4)],{flatShading:true}),x,y,z,kanopi);
-  d.scale.set(0.32,1.5+rnd()*0.8,0.14);
-  d.rotation.set(rnd()*3,rnd()*3,rnd()*3);d.castShadow=false;}
-// buah bertangkai bergelantungan
-const buahPohon=new THREE.Group();kanopi.add(buahPohon);
-const warnaBuah=[0xffb703,0xffd23f,0x8ac926,0xfb8500];
-for(let i=0;i<30;i++){
-  const [cx,cy,cz,cr]=pusatKanopi[Math.floor(rnd()*pusatKanopi.length)];
+  const th=rnd()*Math.PI*2,ph=Math.acos(1.55*rnd()-0.85); // bias ke bawah: menjuntai
+  const x=cx+Math.sin(ph)*Math.cos(th)*cr*1.0;
+  const y=cy+Math.cos(ph)*cr*0.78;
+  const z=cz+Math.sin(ph)*Math.sin(th)*cr*1.0;
+  const d=mesh(daunGeo,matDaun[Math.floor(rnd()*6)],x,y,z,kanopi);
+  d.scale.set(0.3,1.7+rnd()*1.0,0.13);
+  d.rotation.set(Math.sin(th)*0.85+(rnd()-.5)*0.7,th,
+                 Math.cos(th)*0.85+(rnd()-.5)*0.7);
+  d.castShadow=false;}
+// untaian daun menjuntai di tepi kanopi
+for(let i=0;i<38;i++){
+  const [cx,cy,cz,cr]=pusatKanopi[3+Math.floor(rnd()*8)];
   const th=rnd()*Math.PI*2;
-  const x=cx+Math.cos(th)*cr*0.92,y=cy-cr*0.62-rnd()*0.35,z=cz+Math.sin(th)*cr*0.92;
-  cyl(0.022,0.022,0.3,mat(0x5d3a20),x,y+0.3,z,buahPohon,6);
-  const b=sph(0.17,mat(warnaBuah[i%4],{roughness:.55}),x,y,z,buahPohon);
-  b.scale.set(0.88,1.18,0.88);b.rotation.z=(rnd()-.5)*.4;
-  sph(0.035,mat(0x8a5a34),x+0.04,y-0.19,z,buahPohon);}
+  const x0=cx+Math.cos(th)*cr*0.95,z0=cz+Math.sin(th)*cr*0.95;
+  for(let j=0;j<4;j++){
+    const d=mesh(daunGeo,matDaun[2+Math.floor(rnd()*4)],
+      x0+Math.cos(th)*j*0.07,cy-cr*0.55-j*0.3,z0+Math.sin(th)*j*0.07,kanopi);
+    d.scale.set(0.3,1.8,0.13);
+    d.rotation.set(Math.sin(th)*0.5,th,Math.cos(th)*0.5);
+    d.castShadow=false;}}
+// buah mangga banyak bergelantungan bertangkai, bentuk ginjal berujung
+const buahPohon=new THREE.Group();kanopi.add(buahPohon);
+const warnaBuah=[0xffb703,0xffd23f,0x8ac926,0xfb8500,0xf4a259];
+const matBuah=warnaBuah.map(c=>mat(c,{roughness:.5}));
+for(let i=0;i<54;i++){
+  const [cx,cy,cz,cr]=pusatKanopi[Math.floor(rnd()*pusatKanopi.length)];
+  const th=rnd()*Math.PI*2,rr=cr*(0.72+rnd()*0.3);
+  const x=cx+Math.cos(th)*rr,y=cy-cr*0.68-rnd()*0.42,z=cz+Math.sin(th)*rr;
+  const r=0.18+rnd()*0.055;
+  tube([x-Math.cos(th)*0.12,y+r+0.42,z-Math.sin(th)*0.12],[x,y+r*0.95,z],
+       0.026,matKulitGelap,buahPohon);                 // tangkai jelas
+  const b=sph(r,matBuah[i%5],x,y,z,buahPohon);
+  b.scale.set(0.9,1.24,0.9);b.rotation.z=(rnd()-.5)*.45;
+  const pipi=sph(r*0.72,matBuah[i%5],x+r*0.34,y-r*0.34,z,buahPohon);
+  pipi.scale.set(0.85,1.1,0.85);
+  sph(0.04,mat(0x8a5a34),x+r*0.42,y-r*1.18,z,buahPohon); // ujung buah
+  const daunKecil=mesh(daunGeo,matDaun[3],x+0.12,y+r+0.34,z,buahPohon);
+  daunKecil.scale.set(0.28,1.4,0.12);daunKecil.rotation.z=-0.9;
+  daunKecil.castShadow=false;}
+// bayangan kanopi berbintik di tanah halaman Mbah
+const bayanganKanopi=new THREE.Group();scene.add(bayanganKanopi);
+const matBayanganKanopi=[];
+for(const [dx,dz,r,op] of [[0.7,0.75,3.1,0.3],[-1.5,1.15,1.7,0.26],
+    [2.6,0.5,1.8,0.26],[0.4,2.15,1.9,0.24],[-2.4,0.2,1.3,0.22],
+    [3.4,1.5,1.25,0.22],[1.5,-0.7,1.6,0.2],[-0.9,-0.5,1.5,0.2]]){
+  const m=new THREE.MeshBasicMaterial({color:0x14532d,transparent:true,
+    opacity:op,depthWrite:false});
+  m.userData.op=op;matBayanganKanopi.push(m);
+  const e=new THREE.Mesh(new THREE.CircleGeometry(r,26),m);
+  e.rotation.x=-Math.PI/2;e.position.set(POHON_X+dx,0.015,POHON_Z+dz);
+  e.scale.set(1,0.72,1);bayanganKanopi.add(e);}
 // tunggul + batang roboh
 const roboh=new THREE.Group();scene.add(roboh);
 {
-  cyl(0.42,0.56,0.78,mat(0xffffff,{map:texKulit}),POHON_X,0.39,POHON_Z,roboh,16);
-  const atas=cyl(0.43,0.43,0.06,mat(0xe8cf9e),POHON_X,0.8,POHON_Z,roboh,16);
-  for(const r of [0.3,0.18,0.08]){
+  cyl(0.52,0.7,0.82,mat(0xffffff,{map:texKulit}),POHON_X,0.41,POHON_Z,roboh,18);
+  const atas=cyl(0.53,0.53,0.06,mat(0xe8cf9e),POHON_X,0.84,POHON_Z,roboh,18);
+  for(const r of [0.4,0.27,0.15,0.06]){
     const ring=mesh(new THREE.TorusGeometry(r,0.018,6,24),mat(0xc99a5b),POHON_X,0.84,POHON_Z,roboh);
-    ring.rotation.x=Math.PI/2;ring.castShadow=false;}
+    ring.position.y=0.88;ring.rotation.x=Math.PI/2;ring.castShadow=false;}
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2;
     tube([POHON_X+Math.cos(a)*0.2,0.3,POHON_Z+Math.sin(a)*0.2],
          [POHON_X+Math.cos(a)*0.95,0.02,POHON_Z+Math.sin(a)*0.95],0.11,mat(0x5d3a20),roboh);}
-  const log=cyl(0.34,0.44,4.6,mat(0xffffff,{map:texKulit}),0,0,0,roboh,14);
+  const log=cyl(0.42,0.54,4.6,mat(0xffffff,{map:texKulit}),0,0,0,roboh,16);
   log.position.set(POHON_X+2.6,0.4,POHON_Z+0.55);
   log.rotation.z=Math.PI/2;log.rotation.y=-0.16;
   const ujung=cyl(0.35,0.35,0.07,mat(0xe8cf9e),POHON_X+4.88,0.4,POHON_Z+0.18,roboh,14);
@@ -697,6 +761,8 @@ window.setTime=function(t){
   else if(memori){miring=0;robohU=0;}
   else{miring=1.41;robohU=1;}
   pohon.visible=robohU<0.98;
+  bayanganKanopi.visible=robohU<0.92;
+  for(const m of matBayanganKanopi)m.opacity=m.userData.op*(1-robohU*0.88);
   pohon.rotation.z=-(miring+getar+goyang);
   pohon.rotation.x=miring*0.14;
   roboh.visible=robohU>0.02;
