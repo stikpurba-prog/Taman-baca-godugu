@@ -6,7 +6,7 @@
 </style></head><body><div id="app"><div id="lbl" class="lbl"></div><div id="sub" class="sub"></div></div>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'three';window.tahap='three-muat';
 const W=540,H=960;
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(W,H);renderer.setPixelRatio(1);
@@ -892,7 +892,7 @@ function makePenampangV9(opts={}){
  scene.add(g);return g;}
 
 // ---------- UJI KAMERA BERGERAK v1: kamera mengikuti objek yang disebut tiap kalimat ----------
-pohonUtuh();
+window.tahap='pohon';pohonUtuh();window.tahap='pohon-selesai';
 const DUR=[2.6,3.0,2.8,2.6,2.8,3.0,3.0,3.0,2.8,2.8];
 const START=[];{let a=0;for(const d of DUR){START.push(a);a+=d;}}
 const TOTAL=START[9]+DUR[9];
@@ -915,11 +915,11 @@ const LABEL=['1. ULAR MASUK SARANG','2. BADANNYA MENYUSUL','3. KANTONG DANGKAL',
 const nestFull=taruhSarang(1);
 const spoutGrp=nestFull.userData.spout;
 const penSealed=makePenampangV9({});
-const penFull=makePenampangV9({terowongan:true,ruangTelur:true});
+const penFull=makePenampangV9({terowongan:true,ruangTelur:true});window.tahap='sarang-selesai';
 
 // burung per pose
 function buatBurung(poseIdx){const b=makeBird(POSES[poseIdx]);b.scale.setScalar(SKALA_BURUNG);scene.add(b);return b;}
-const bird6=buatBurung(2),bird7=buatBurung(4),bird8=buatBurung(0),bird10=buatBurung(5);
+const bird6=buatBurung(2),bird7=buatBurung(4),bird8=buatBurung(0),bird10=buatBurung(5);window.tahap='burung-selesai';
 
 // ular: badan dibangun ulang tiap frame dari jalur yang diinterpolasi, kepala v5 bergerak
 let snakeMesh=null;
