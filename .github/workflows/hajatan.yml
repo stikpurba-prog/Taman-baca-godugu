@@ -1,4 +1,4 @@
-name: Render Ratu Kerajaan Semut v1 tujuh bagian
+name: Render Ratu Kerajaan Semut v2 tujuh bagian
 on:
   push:
     branches: [hajatan-mangga]
@@ -20,12 +20,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
           cd ratu-semut
-          python render_ratu.py sheet
-          python render_ratu.py bagian ${{ matrix.bagian }}
+          python render_ratu_v2.py sheet
+          python render_ratu_v2.py bagian ${{ matrix.bagian }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ratu-bagian-${{ matrix.bagian }}
+          name: ratu-v2-bagian-${{ matrix.bagian }}
           path: |
-            ratu-semut/ratu-bagian-${{ matrix.bagian }}.mp4
-            ratu-semut/sheet-ratu-cek.jpg
+            ratu-semut/ratu-v2-bagian-${{ matrix.bagian }}.mp4
+            ratu-semut/sheet-ratu-v2-cek.jpg
