@@ -620,6 +620,7 @@ def tumpukan_makanan(d,P,k,x,y,jumlah):
 
 # ---------------- adegan per bagian ----------------
 def adegan(i,t):
+    bagian=i  # loop di dalam adegan menimpa i; subtitle wajib pakai bagian ini
     dur=DUR[i]; p=clamp(t/dur); gt=MULAI[i]+t
     if i==0:  # hook kota utuh -> wajah ratu (bergegas)
         dunia=kota_utuh()
@@ -1033,8 +1034,8 @@ def adegan(i,t):
         if 5.2<t<8.0: label(img,"KOTA BAWAH TANAH",0.9,0.0)
         else: label(img,"DIMULAI DARI SEEKOR RATU",p,0.68,sz=42)
     # subtitle frasa pas kata
-    d=ImageDraw.Draw(img,"RGBA"); vt=MULAI[i]+t
-    for a,b,txt in FRASA[i]:
+    d=ImageDraw.Draw(img,"RGBA"); vt=MULAI[bagian]+t
+    for a,b,txt in FRASA[bagian]:
         if a<=vt<b:
             sz=54
             while sz>30 and d.textbbox((0,0),txt,font=R.font(sz))[2]>W-56: sz-=4
