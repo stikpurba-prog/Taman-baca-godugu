@@ -1,4 +1,4 @@
-name: Render Uji Semut 5 Detik v2 detail lorong
+name: Render Uji Semut 5 Detik v3 detail semuanya
 on:
   push:
     branches: [hajatan-mangga]
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-semut-5detik-v2
+          name: uji-semut-5detik-v3
           path: |
-            uji-semut/uji-semut-5detik-v2.mp4
-            uji-semut/sheet-uji-semut-cek.jpg
+            uji-semut/uji-semut-5detik-v3.mp4
+            uji-semut/sheet-uji-semut-v3-cek.jpg

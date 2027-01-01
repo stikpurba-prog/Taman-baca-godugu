@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uji 5 detik v2 detail lorong Shorts fakta semut, aset kode sendiri (bukan salinan channel referensi).
+"""Uji 5 detik v3 detail semuanya Shorts fakta semut, aset kode sendiri (bukan salinan channel referensi).
 Vertikal 720x1280, 25fps, 5.00 dtk. Satu ilustrasi penampang sarang, kamera geser-zoom."""
 import math, random, subprocess, sys, os, wave, struct
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -138,7 +138,7 @@ def buat_dunia():
     for y in range(WH):
         # pola berulang per ruang: gelap di atas, terang di tengah-bawah
         ph=((y-320)%430)/430
-        c=lcol((176,118,70),(246,206,146),math.sin(ph*math.pi)**0.8)
+        c=lcol((104,66,40),(214,158,102),math.sin(ph*math.pi)**0.85)
         idr.line([(0,y),(WW,y)],fill=c)
     for _ in range(12000):  # tekstur dinding dalam
         x,y=rnd.uniform(0,WW),rnd.uniform(330,WH); r=rnd.uniform(1.4,5.2)
@@ -176,8 +176,8 @@ def buat_dunia():
         d.line([(x-42,y-5),(x+42,y+3)],fill=(255,226,170,130),width=4)
 
     # ---------- lantai jalan utama: jalur aus, jejak, butiran ----------
-    d.rounded_rectangle([48,1292,1552,1412],radius=52,fill=(240,196,132,255))
-    d.rounded_rectangle([48,1292,1552,1346],radius=26,fill=(248,214,156,255))
+    d.rounded_rectangle([48,1292,1552,1412],radius=52,fill=(222,172,112,255))
+    d.rounded_rectangle([48,1292,1552,1346],radius=26,fill=(236,192,134,255))
     d.line([(70,1300),(1530,1300)],fill=(255,238,196,255),width=7)
     d.line([(70,1402),(1530,1402)],fill=(150,100,58,160),width=8)
     for _ in range(2400):
@@ -241,78 +241,343 @@ def buat_dunia():
             x=cx+rnd.uniform(-rx*0.7,rx*0.7); y=cy-ry+rnd.uniform(6,36); ln=rnd.uniform(36,96)
             d.line([(x,y),(x+rnd.uniform(-16,16),y+ln)],fill=(110,76,44,210),width=5,joint="curve")
             d.line([(x,y+ln*0.55),(x+rnd.uniform(-30,30),y+ln*0.55+26)],fill=(150,108,66,170),width=3)
-    img=img.filter(ImageFilter.GaussianBlur(0.7))
+    # ---------- v3: detail SEMUANYA (gradasi, cahaya, tekstur halus) ----------
+    # cahaya hangat membulat di tiap ruang + langit-langit gelap (di dalam topeng lorong)
+    cahaya=Image.new("RGBA",(WW,WH),(0,0,0,0)); cd=ImageDraw.Draw(cahaya,"RGBA")
+    for cx,cy,rx,ry in ruang:
+        for i in range(12,0,-1):
+            f=i/12
+            cd.ellipse([cx-rx*f,cy-ry*f*0.92,cx+rx*f,cy+ry*f],
+                       fill=(255,214,150,int(13*(1-f)+4)))
+        # pita gelap langit-langit ruang
+        cd.pieslice([cx-rx,cy-ry,cx+rx,cy+ry*0.55],start=180,end=360,fill=(58,34,20,86))
+        cd.arc([cx-rx*0.97,cy-ry*0.97,cx+rx*0.97,cy+ry*0.6],start=185,end=355,fill=(40,24,14,150),width=10)
+    img.paste(Image.alpha_composite(img.convert("RGBA"),Image.composite(cahaya,Image.new("RGBA",(WW,WH),(0,0,0,0)),mask)).convert("RGB"),(0,0))
+    d=ImageDraw.Draw(img,"RGBA")
+    # berkas cahaya hangat dari pintu masuk turun ke lorong tengah
+    berkas=Image.new("RGBA",(WW,WH),(0,0,0,0)); bd=ImageDraw.Draw(berkas,"RGBA")
+    bd.polygon([(742,352),(858,352),(1010,1180),(610,1180)],fill=(255,226,160,52))
+    bd.polygon([(772,352),(828,352),(920,1180),(700,1180)],fill=(255,240,190,58))
+    berkas=berkas.filter(ImageFilter.GaussianBlur(26))
+    img.paste(Image.alpha_composite(img.convert("RGBA"),Image.composite(berkas,Image.new("RGBA",(WW,WH),(0,0,0,0)),mask)).convert("RGB"),(0,0))
+    d=ImageDraw.Draw(img,"RGBA")
+    # tekstur tanah super halus: bintik terang/gelap rapat di seluruh penampang
+    for _ in range(26000):
+        x,y=rnd.uniform(0,WW),rnd.uniform(330,WH); r=rnd.uniform(0.9,3.0)
+        c=rnd.choice([(196,146,96),(66,42,26),(224,176,122),(88,56,34)])
+        d.ellipse([x-r,y-r*0.7,x+r,y+r*0.7],fill=c+(rnd.randint(36,105),))
+    # batu besar bergradasi + lumut di tanah
+    for _ in range(90):
+        x,y=rnd.uniform(30,WW-30),rnd.uniform(430,WH-30); r=rnd.uniform(16,44)
+        if mask.getpixel((int(x),int(y)))>0: continue
+        base=rnd.choice([(142,124,104),(120,104,88),(158,136,110)])
+        d.ellipse([x-r+4,y-r*0.6+6,x+r+4,y+r*0.6+6],fill=(36,22,14,130))
+        d.ellipse([x-r,y-r*0.62,x+r,y+r*0.62],fill=lcol(base,(60,44,32),0.35)+(255,))
+        d.ellipse([x-r*0.92,y-r*0.58,x+r*0.86,y+r*0.44],fill=base+(255,))
+        d.ellipse([x-r*0.62,y-r*0.5,x+r*0.28,y-r*0.02],fill=lcol(base,(255,244,220),0.42)+(170,))
+        for _ in range(7):
+            mx,my=x+rnd.uniform(-r*0.7,r*0.7),y+rnd.uniform(-r*0.4,r*0.2)
+            d.ellipse([mx-6,my-3,mx+6,my+3],fill=(96,140,72,150))
+    # akar tambahan berambut lebat menembus dinding ruang
+    for cx,cy,rx,ry in ruang[1:]:
+        for i in range(9):
+            x=cx+rnd.uniform(-rx*0.85,rx*0.85); y=cy-ry+rnd.uniform(2,30); ln=rnd.uniform(50,150)
+            pts=[(x,y)]
+            for j in range(4):
+                x+=rnd.uniform(-14,14); y+=ln/4; pts.append((x,y))
+            d.line(pts,fill=(104,70,40,225),width=rnd.randint(3,6),joint="curve")
+            for px,py in pts[1:]:
+                for sgn in (-1,1):
+                    d.line([(px,py),(px+sgn*rnd.uniform(12,30),py+rnd.uniform(10,26))],fill=(168,128,84,140),width=2)
+    # ---------- permukaan v3: langit, rumput berhelai, bunga, daun ----------
+    # sinar matahari + awan berbayang
+    for i in range(12):
+        a=i/12*2*math.pi
+        d.line([(180+math.cos(a)*66,105+math.sin(a)*66),(180+math.cos(a)*96,105+math.sin(a)*96)],
+               fill=(255,226,130,190),width=7)
+    d.ellipse([140,65,220,145],fill=(255,236,170,255))
+    d.ellipse([156,76,206,118],fill=(255,250,214,255))
+    for cx,cy,s in [(520,95,1.0),(1120,70,1.25),(1420,140,0.8)]:
+        for dx,dy,r in [(-95,26,58),(-35,-4,76),(45,2,66),(105,28,50)]:
+            d.ellipse([cx+dx*s-r*s,cy+dy*s-r*0.5*s,cx+dx*s+r*s,cy+dy*s+r*0.62*s],fill=(196,222,238,190))
+        for dx,dy,r in [(-95,14,58),(-35,-16,76),(45,-10,66),(105,16,50)]:
+            d.ellipse([cx+dx*s-r*s,cy+dy*s-r*0.55*s,cx+dx*s+r*s,cy+dy*s+r*0.55*s],fill=(255,255,255,235))
+    # helai rumput meruncing berlapis warna (depan lebih gelap/terang)
+    for lapis,(ybase,hmin,hmax,cols,jml) in enumerate([
+            (344,40,110,[(44,116,36),(58,140,44)],900),
+            (352,54,138,[(66,164,50),(88,188,62),(110,206,76)],900)]):
+        for _ in range(jml):
+            x=rnd.uniform(-10,WW+10); h=rnd.uniform(hmin,hmax); lean=rnd.uniform(-30,30); w=rnd.uniform(4,8)
+            c=rnd.choice(cols)
+            d.polygon([(x-w,ybase),(x+w,ybase),(x+lean*0.55,ybase-h*0.62),(x+lean,ybase-h)],
+                      fill=c+(255,))
+            d.line([(x,ybase-6),(x+lean,ybase-h)],fill=lcol(c,(230,255,190),0.4)+(200,),width=2)
+    # bunga berdetail: tangkai, daun kecil, kelopak bergradasi, putik
+    for _ in range(38):
+        x=rnd.uniform(24,WW-24); y=rnd.uniform(238,318); c=rnd.choice([(255,205,80),(255,142,168),(255,255,255),(196,158,255),(255,160,90)])
+        d.line([(x,344),(x+rnd.uniform(-8,8),y+10)],fill=(58,140,48,255),width=4)
+        d.polygon([(x,330),(x-22,318),(x-4,308)],fill=(74,168,56,255))
+        d.polygon([(x,336),(x+22,326),(x+4,314)],fill=(88,188,66,255))
+        for a in range(6):
+            px,py=x+math.cos(a*1.047)*11,y+math.sin(a*1.047)*10
+            d.ellipse([px-9,py-8,px+9,py+8],fill=lcol(c,(160,90,90),0.25)+(255,))
+            d.ellipse([px-6,py-6,px+5,py+4],fill=c+(255,))
+        d.ellipse([x-7,y-7,x+7,y+7],fill=(255,176,36,255))
+        for _ in range(7):
+            px,py=x+rnd.uniform(-4,4),y+rnd.uniform(-4,4)
+            d.ellipse([px-1.6,py-1.6,px+1.6,py+1.6],fill=(196,120,20,255))
+    # daun permukaan berurat + batu berlumut
+    for _ in range(26):
+        x,y=rnd.uniform(30,WW-30),rnd.uniform(316,356); s=rnd.uniform(0.34,0.6)
+        _daun_detail(d,x,y,s,arah=rnd.choice([-1,1]),sudut=rnd.uniform(-0.5,0.2))
+    # ---------- isi ruang v3: telur, biji, jamur, alas ratu berdetail ----------
+    # telur: bayangan + kilau + bintik, larva beruas
+    for i in range(18):
+        x=min(560,max(165,360+rnd.gauss(0,105))); y=min(1832,max(1635,1738+rnd.gauss(0,38))); r=rnd.uniform(17,29)
+        d.ellipse([x-r+3,y+r*0.45,x+r+3,y+r*0.95],fill=(140,104,64,130))
+        _grad_ellipse(d,[x-r,y-r*0.85,x+r,y+r*0.85],(252,244,220),(255,255,248),(216,196,156))
+        for _ in range(5):
+            px,py=x+rnd.uniform(-r*0.6,r*0.6),y+rnd.uniform(-r*0.5,r*0.5)
+            d.ellipse([px-2,py-1.4,px+2,py+1.4],fill=(226,208,170,170))
+    for i in range(7):
+        x=258+i*36+rnd.uniform(-7,7); y=1856+rnd.uniform(-8,8)
+        for j in range(5):
+            r=13-j*1.6
+            d.ellipse([x+j*11-r,y-r*0.8,x+j*11+r,y+r*0.8],fill=(250,238,208,255),outline=(220,200,164,255),width=2)
+    # biji makanan bergaris + daun makanan berurat di ruang kanan atas & gudang
+    for (ccx,ccy,sx,sy) in [(1250,782,150,44),(800,2135,230,42)]:
+        for i in range(20):
+            x=ccx+rnd.gauss(0,sx*0.62); y=ccy+rnd.gauss(0,sy*0.6); r=rnd.uniform(13,25)
+            c=rnd.choice([(226,192,104),(204,164,82),(240,212,134),(186,146,72)])
+            d.ellipse([x-r+2,y+r*0.3,x+r+2,y+r*0.78],fill=(130,96,54,120))
+            _grad_ellipse(d,[x-r,y-r*0.68,x+r,y+r*0.68],c,lcol(c,(255,250,225),0.55),lcol(c,(120,84,40),0.4))
+            d.arc([x-r*0.7,y-r*0.55,x+r*0.7,y+r*0.55],start=200,end=340,fill=lcol(c,(120,84,40),0.45)+(220,),width=3)
+            d.line([(x-r*0.55,y+2),(x+r*0.55,y-2)],fill=lcol(c,(255,252,230),0.5)+(200,),width=3)
+        for i in range(5):
+            _daun_detail(d,ccx+rnd.gauss(0,sx*0.55),ccy-16+rnd.gauss(0,20),rnd.uniform(0.42,0.62),
+                         arah=rnd.choice([-1,1]),sudut=rnd.uniform(-0.45,0.1))
+    # jamur berdetail: batang bergradasi, payung berbintik, insang
+    for i in range(11):
+        x=528+i*46+rnd.uniform(-9,9); y=2004+rnd.uniform(-6,12); s=rnd.uniform(0.8,1.25)
+        d.polygon([(x-7*s,y),(x+7*s,y),(x+4*s,y-30*s),(x-4*s,y-30*s)],fill=(238,224,196,255))
+        d.line([(x-2*s,y-4),(x-2*s,y-28*s)],fill=(255,250,236,255),width=3)
+        d.pieslice([x-24*s,y-56*s,x+24*s,y-14*s],start=180,end=360,fill=(206,164,120,255))
+        d.pieslice([x-20*s,y-52*s,x+16*s,y-20*s],start=180,end=330,fill=(232,198,156,255))
+        for a in range(-3,4):
+            d.line([(x,y-30*s),(x+a*6*s,y-24*s)],fill=(168,128,88,200),width=2)
+        for _ in range(6):
+            px,py=x+rnd.uniform(-16,16)*s,y-rnd.uniform(36,50)*s
+            d.ellipse([px-3,py-2,px+3,py+2],fill=(255,244,220,220))
+    # alas daun ratu berurat bertumpuk
+    for i in range(9):
+        _daun_detail(d,1240+rnd.gauss(0,150),1816+rnd.gauss(0,20),rnd.uniform(0.7,1.05),
+                     arah=rnd.choice([-1,1]),sudut=rnd.uniform(-0.28,0.05))
+    # remah & butiran berkilau di jalan utama
+    for _ in range(500):
+        x,y=rnd.uniform(66,1534),rnd.uniform(1306,1400); r=rnd.uniform(1.2,3.4)
+        d.ellipse([x-r,y-r*0.6,x+r,y+r*0.6],fill=rnd.choice([(255,240,200),(196,148,92),(164,114,68)])+(rnd.randint(90,200),))
+    # vignette lembut tepi dunia (kedalaman lukisan)
+    vig=Image.new("L",(WW,WH),0); vd=ImageDraw.Draw(vig)
+    vd.ellipse([-WW*0.32,-WH*0.18,WW*1.32,WH*1.12],fill=255)
+    vig=vig.filter(ImageFilter.GaussianBlur(190))
+    gelap=Image.new("RGB",(WW,WH),(30,18,10))
+    img=Image.composite(img,Image.blend(img,gelap,0.55),vig)
+    img=img.filter(ImageFilter.GaussianBlur(0.55))
+    return img
+
+# (return lama di bawah tidak terjangkau)
+    img=img
     return img
 
 
-DUNIA=buat_dunia()
 FLOOR=1302  # y lantai dunia
 
-# ---------- semut sprite kode sendiri ----------
+# ---------- semut sprite kode sendiri v3: beruas bergradasi ----------
+def _grad_ellipse(d,box,base,hi,lo,tidur=0.0):
+    x0,y0,x1,y1=box; w,h=x1-x0,y1-y0
+    d.ellipse(box,fill=lo)
+    d.ellipse([x0+w*0.04,y0+h*0.05,x1-w*0.03,y1-h*0.10],fill=base)
+    d.ellipse([x0+w*0.13,y0+h*0.10,x0+w*0.72,y0+h*0.58],fill=hi)
+    d.ellipse([x0+w*0.24,y0+h*0.14,x0+w*0.58,y0+h*0.38],fill=lcol(hi,(255,235,205),0.45*(1-tidur)))
+
+def _daun_detail(d,cx,cy,s,arah=1,sudut=-0.35,tidur=0.0):
+    """Daun berurat: bentuk runcing, gradasi lapis, urat tengah + urat samping, gerigi."""
+    ca,sa=math.cos(sudut),math.sin(sudut)
+    def T(x,y): return (cx+arah*(x*ca-y*sa)*s, cy+(x*sa+y*ca)*s)
+    # bayangan daun
+    pts=[T(-78+6,10),T(-34,-34+6),T(28,-44+6),T(82,-8+6),T(34,34+6),T(-38,38+6)]
+    d.polygon(pts,fill=(52,74,34,120))
+    # badan daun berlapis gradasi (gelap tepi -> terang tengah)
+    for shrink,col in [(0,(38,102,40)),(7,(54,132,48)),(15,(76,162,58)),(24,(102,188,72))]:
+        pts=[T(-78+shrink,6),T(-36,-36+shrink*0.7),T(26,-46+shrink*0.8),T(84-shrink,-8),
+             T(36,34-shrink*0.7),T(-36,38-shrink*0.7)]
+        d.polygon(pts,fill=col)
+    # gerigi tepi atas
+    for i in range(9):
+        x=-58+i*16; y=-30+abs(i-4)*3.2
+        d.line([T(x,y),T(x+7,y-9)],fill=(46,118,44),width=max(2,int(3*s)))
+    # urat tengah melengkung + urat samping
+    tengah=[T(-72,8),T(-30,-2),T(18,-6),T(78,-8)]
+    d.line(tengah,fill=(188,226,150),width=max(2,int(5*s)),joint="curve")
+    for i,x in enumerate(range(-52,64,16)):
+        y=-2-i*0.7
+        d.line([T(x,y),T(x+13,y-24+abs(i-3)*2)],fill=(168,212,132),width=max(1,int(3*s)))
+        d.line([T(x,y),T(x+13,y+22-abs(i-3)*2)],fill=(148,196,114),width=max(1,int(3*s)))
+    # kilau + bintik daun
+    d.line([T(-40,-20),T(8,-30),T(46,-24)],fill=(214,242,184),width=max(2,int(4*s)),joint="curve")
+    rnd=random.Random(7)
+    for _ in range(26):
+        x,y=rnd.uniform(-58,62),rnd.uniform(-26,26)
+        px,py=T(x,y); r=rnd.uniform(1.2,3.2)*s
+        d.ellipse([px-r,py-r,px+r,py+r],fill=(58,138,50,130))
+    return T(-78,8)
+
 def gambar_semut(d,cx,cy,skala,arah=1,langkah=0.0,tidur=0.0,bawa=False,ratu=False):
-    """cy = garis kaki menapak. Badan duluan, kaki/antena menyusul (fase tertinggal)."""
+    """cy = garis kaki menapak. Badan duluan, kaki/antena menyusul (fase tertinggal).
+    v3: perut beruas gelap bergradasi, petiole, dada memanjang, kepala berahang,
+    mata majemuk berbinar, antena bersendi berbulu, kaki 3 ruas berbulu."""
     s=skala
-    oranye=(232,116,40); gelap=(150,64,24); abu=(128,128,132); abu_g=(92,92,98)
-    badan=lcol(oranye,abu,tidur); gel=lcol(gelap,abu_g,tidur)
-    goyang=math.sin(langkah*2)*4*s*(1-tidur)
-    tunduk=10*s*tidur
-    # bayangan menapak
-    d.ellipse([cx-95*s,cy-8*s,cx+95*s,cy+14*s],fill=(90,55,30,110))
-    # kaki 6, fase tertinggal dari badan
-    pangkal=[(-30,-58),(0,-62),(30,-58)]
-    for i,(px,py) in enumerate(pangkal):
-        for sisi in (0,1):
-            fase=langkah+ (i*2.1) + sisi*math.pi - 0.55  # kaki terlambat
-            ayun=math.sin(fase)*26*s*(1-tidur)
-            angkat=max(0,math.cos(fase))*14*s*(1-tidur)
-            kx=cx+arah*(px+(i-1)*34)*s; ky=cy+py*s+goyang*0.3
-            lututx=kx+arah*22*s; lututy=ky-34*s
-            kakix=kx+arah*(14*s)+ayun; kakiy=cy-angkat
-            col=gel if sisi==0 else lcol(gel,(60,40,30),0.35)
-            d.line([(kx,ky),(lututx,lututy),(kakix,kakiy)],fill=col,width=max(3,int(9*s)),joint="curve")
-            d.ellipse([kakix-6*s,kakiy-4*s,kakix+8*s,kakiy+4*s],fill=col)
-    by=cy-78*s+goyang+tunduk  # pusat badan
-    # perut besar belakang (menyatu, tanpa garis potong)
-    ax=cx-arah*78*s
-    d.ellipse([ax-72*s,by-52*s,ax+72*s,by+52*s],fill=badan)
-    d.ellipse([ax-72*s,by-52*s,ax+20*s,by+30*s],fill=lcol(badan,(255,190,120),0.35*(1-tidur)))
-    for i in range(3):  # garis ruas perut lembut
-        x=ax-arah*(38-i*30)*s
-        d.arc([x-16*s,by-46*s,x+16*s,by+46*s],start=300,end=60,fill=gel,width=max(2,int(5*s)))
-    # dada tengah menyatu ke perut & kepala
-    d.ellipse([cx-38*s,by-40*s,cx+38*s,by+40*s],fill=badan)
-    # kepala
-    hx=cx+arah*66*s; hy=by-14*s+tunduk*0.7
-    d.ellipse([hx-42*s,hy-40*s,hx+42*s,hy+40*s],fill=badan)
-    d.ellipse([hx-42*s,hy-40*s,hx+6*s,hy+8*s],fill=lcol(badan,(255,190,120),0.30*(1-tidur)))
-    # antena: tegak -> melipat saat tidur, terlambat dari badan
+    # palet: oranye-cokelat hangat, perut jauh lebih gelap seperti referensi
+    kulit=lcol((196,96,44),(122,122,128),tidur)
+    kulit_hi=lcol((242,158,88),(168,168,174),tidur)
+    kulit_lo=lcol((128,56,26),(84,84,90),tidur)
+    perut=lcol((122,58,30),(96,96,102),tidur)
+    perut_hi=lcol((196,112,58),(142,142,148),tidur)
+    perut_lo=lcol((66,30,18),(58,58,64),tidur)
+    gel=lcol((84,40,20),(66,66,72),tidur)
+    goyang=math.sin(langkah*2)*3.4*s*(1-tidur)
+    tunduk=9*s*tidur
+    by=cy-72*s+goyang+tunduk  # pusat dada
+    # bayangan lembut menapak (berlapis)
+    for rx,al in [(108,42),(88,58),(64,72)]:
+        d.ellipse([cx-rx*s,cy-7*s,cx+rx*s,cy+13*s],fill=(46,28,16,al))
+    # ---- kaki jauh (belakang badan, lebih gelap) ----
+    def kaki(sisi):
+        pangkal=[(-26,-46),(2,-50),(30,-46)]
+        for i,(px,py) in enumerate(pangkal):
+            fase=langkah+i*2.1+sisi*math.pi-0.55
+            ayun=math.sin(fase)*24*s*(1-tidur)
+            angkat=max(0,math.cos(fase))*13*s*(1-tidur)
+            kx=cx+arah*px*s; ky=by+py*s+26*s
+            # femur naik ke lutut tinggi, tibia turun panjang, tarsus kecil di tanah
+            lututx=kx+arah*(6+(i-1)*16)*s; lututy=ky-40*s
+            kakix=kx+arah*((i-1)*30+10)*s+ayun; kakiy=cy-angkat
+            col=gel if sisi else lcol(gel,(40,24,16),0.4)
+            wdt=max(2,int((7 if sisi else 6)*s))
+            d.line([(kx,ky),(lututx,lututy)],fill=col,width=wdt+1,joint="curve")
+            d.line([(lututx,lututy),(kakix,kakiy)],fill=col,width=wdt,joint="curve")
+            d.ellipse([lututx-5*s,lututy-5*s,lututx+5*s,lututy+5*s],fill=col)  # sendi lutut
+            d.line([(kakix,kakiy),(kakix+arah*13*s,kakiy+1*s)],fill=col,width=max(2,int(4*s)))  # tarsus
+            # bulu kaki halus
+            for tt in (0.3,0.55,0.8):
+                hx=lerp(lututx,kakix,tt); hy=lerp(lututy,kakiy,tt)
+                d.line([(hx,hy),(hx-arah*7*s,hy-6*s)],fill=col,width=max(1,int(2*s)))
+    kaki(0)
+    # ---- perut (gaster) tetes beruas, menyatu lewat petiole ----
+    ax=cx-arah*(92 if ratu else 80)*s
+    prx=(86 if ratu else 70)*s; pry=(58 if ratu else 47)*s
+    # bentuk tetes: poligon melengkung runcing di belakang
+    pts=[]
+    for i in range(25):
+        a=i/24*2*math.pi
+        taper=1-0.34*max(0,-math.cos(a)*arah*arah) if arah>0 else 1-0.34*max(0,math.cos(a))
+        # belakang = sisi berlawanan arah hadap
+        belakang=max(0,-math.cos(a)) if arah>0 else max(0,math.cos(a))
+        taper=1-0.36*belakang
+        pts.append((ax+math.cos(a)*prx, by-4*s+math.sin(a)*pry*taper))
+    d.polygon(pts,fill=perut_lo)
+    pts2=[(ax+(x-ax)*0.94,by-6*s+(y-by)*0.9) for x,y in pts]
+    d.polygon(pts2,fill=perut)
+    # kilau atas perut
+    d.ellipse([ax-prx*0.72,by-pry*0.92,ax+prx*0.42,by-pry*0.08],fill=perut_hi)
+    d.ellipse([ax-prx*0.5,by-pry*0.84,ax+prx*0.1,by-pry*0.42],fill=lcol(perut_hi,(255,226,190),0.32*(1-tidur)))
+    # ruas perut: pita melengkung gelap + garis terang tipis
+    for i in range(4):
+        fx=arah*(44-i*27)*s
+        x=ax+fx
+        d.arc([x-20*s,by-pry*0.96,x+20*s,by+pry*0.9],start=292,end=68,fill=perut_lo,width=max(2,int(7*s)))
+        d.arc([x-14*s,by-pry*0.9,x+26*s,by+pry*0.82],start=300,end=58,fill=lcol(perut_hi,(255,230,200),0.35*(1-tidur)),width=max(1,int(3*s)))
+    # bulu halus perut
+    rnd=random.Random(3)
+    for _ in range(22):
+        a=rnd.uniform(2.6,5.6); x=ax+math.cos(a)*prx*0.96; y=by-4*s+math.sin(a)*pry*0.96
+        d.line([(x,y),(x-arah*8*s,y-5*s)],fill=perut_lo,width=max(1,int(2*s)))
+    # petiole dua ruas kecil penghubung (menyatu, bukan potongan)
+    for dx,r in [(-34,11),(-16,9)]:
+        px=cx+arah*dx*s
+        _grad_ellipse(d,[px-r*s,by-16*s,px+r*s,by+8*s],kulit,kulit_hi,kulit_lo,tidur)
+    # ---- dada (thorax) memanjang bergradasi ----
+    _grad_ellipse(d,[cx-42*s,by-33*s,cx+44*s,by+29*s],kulit,kulit_hi,kulit_lo,tidur)
+    d.arc([cx-24*s,by-34*s,cx+10*s,by+28*s],start=290,end=70,fill=kulit_lo,width=max(2,int(4*s)))
+    d.arc([cx+2*s,by-32*s,cx+36*s,by+26*s],start=290,end=70,fill=kulit_lo,width=max(2,int(4*s)))
+    # leher pendek menyatu ke kepala
+    hx=cx+arah*70*s; hy=by-16*s+tunduk*0.7
+    d.line([(cx+arah*34*s,by-8*s),(hx-arah*26*s,hy+6*s)],fill=kulit,width=max(4,int(20*s)))
+    # ---- kepala bergradasi + rahang ----
+    _grad_ellipse(d,[hx-44*s,hy-42*s,hx+44*s,hy+42*s],kulit,kulit_hi,kulit_lo,tidur)
+    # pipi terang + garis tengah kepala
+    d.ellipse([hx+arah*2*s-20*s,hy+6*s,hx+arah*2*s+22*s,hy+34*s],fill=lcol(kulit_hi,(255,220,180),0.35*(1-tidur)))
+    d.arc([hx-30*s,hy-40*s,hx+30*s,hy+18*s],start=200,end=340,fill=kulit_lo,width=max(1,int(3*s)))
+    # rahang (mandibula) dua capit melengkung di depan mulut
+    for sgn in (-1,1):
+        mx=hx+arah*40*s; my=hy+(16+sgn*7)*s
+        ujung=(mx+arah*30*s,my+(10 if sgn>0 else -2)*s)
+        d.line([(mx,my),(mx+arah*18*s,my-4*s),ujung],fill=gel,width=max(2,int(6*s)),joint="curve")
+        d.polygon([ujung,(ujung[0]-arah*10*s,ujung[1]-5*s),(ujung[0]-arah*4*s,ujung[1]+6*s)],fill=gel)
+    # ---- antena bersendi: scape panjang + flagel beruas, melipat saat tidur ----
     lipat=ease(clamp(tidur*1.15-0.1))
     for sgn in (-1,1):
-        bx=hx+arah*18*s; byy=hy-34*s
-        tegak=(bx+arah*(30+sgn*10)*s, byy-58*s)
-        rebah=(bx+arah*(58+sgn*16)*s, byy+6*s)
-        mx,my=lerp(tegak[0],rebah[0],lipat),lerp(tegak[1],rebah[1],lipat)
-        ujung=(mx+arah*26*s,my+(14 if lipat>0.5 else -16)*s)
-        d.line([(bx,byy),(mx,my),(ujung[0],ujung[1])],fill=gel,width=max(3,int(7*s)),joint="curve")
-        d.ellipse([ujung[0]-7*s,ujung[1]-7*s,ujung[0]+7*s,ujung[1]+7*s],fill=gel)
-    # mata: terbuka -> garis tidur
-    ex=hx+arah*16*s; ey=hy-8*s
+        bx=hx+arah*(14+sgn*7)*s; byy=hy-36*s
+        siku_tegak=(bx+arah*(34+sgn*12)*s,byy-52*s)
+        siku_rebah=(bx+arah*(52+sgn*14)*s,byy-6*s)
+        sx,sy=lerp(siku_tegak[0],siku_rebah[0],lipat),lerp(siku_tegak[1],siku_rebah[1],lipat)
+        d.line([(bx,byy),(sx,sy)],fill=gel,width=max(2,int(6*s)),joint="curve")
+        d.ellipse([sx-5*s,sy-5*s,sx+5*s,sy+5*s],fill=gel)
+        # flagel beruas melengkung dari siku
+        arah_f=lerp(-0.5,0.55,lipat)  # tegak -> rebah ke depan
+        px,py=sx,sy
+        for i in range(6):
+            ang=arah_f+i*0.16*(1-lipat*0.4)
+            nx=px+arah*math.cos(ang)*11.5*s; ny=py+math.sin(ang)*11.5*s-3*s*(1-lipat)
+            d.line([(px,py),(nx,ny)],fill=gel,width=max(2,int((5-i*0.4)*s)),joint="curve")
+            d.ellipse([nx-3.4*s,ny-3.4*s,nx+3.4*s,ny+3.4*s],fill=lcol(gel,kulit_hi,0.25))
+            # bulu antena
+            d.line([(nx,ny),(nx-arah*5*s,ny-7*s)],fill=gel,width=max(1,int(1.6*s)))
+            px,py=nx,ny
+    # ---- mata majemuk besar berbinar / garis tidur ----
+    ex=hx+arah*15*s; ey=hy-9*s
     if tidur<0.6:
-        d.ellipse([ex-9*s,ey-11*s,ex+9*s,ey+11*s],fill=(40,22,14))
-        d.ellipse([ex-2*s,ey-7*s,ex+5*s,ey],fill=(255,255,255))
+        _grad_ellipse(d,[ex-12*s,ey-15*s,ex+12*s,ey+15*s],(52,30,18),(120,76,44),(26,14,8),tidur)
+        # faset mata: titik-titik halus
+        for dx,dy in [(-6,-8),(0,-10),(6,-6),(-7,0),(7,2),(-3,7),(4,8)]:
+            d.ellipse([ex+(dx-2)*s,ey+(dy-2)*s,ex+(dx+2)*s,ey+(dy+2)*s],fill=(150,102,62,160))
+        d.ellipse([ex+1*s,ey-11*s,ex+8*s,ey-4*s],fill=(255,255,255))
+        d.ellipse([ex-7*s,ey+3*s,ex-3*s,ey+7*s],fill=(255,240,220,200))
     else:
-        d.arc([ex-11*s,ey-8*s,ex+11*s,ey+10*s],start=15,end=165,fill=(40,22,14),width=max(2,int(5*s)))
-    # mulut kecil + pipi
-    d.arc([hx+arah*22*s-10*s,hy+8*s,hx+arah*22*s+12*s,hy+24*s],start=20,end=140,fill=gel,width=max(2,int(4*s)))
+        d.arc([ex-13*s,ey-9*s,ex+13*s,ey+11*s],start=15,end=165,fill=(40,22,14),width=max(2,int(5*s)))
+        for dx in (-8,0,8):  # bulu mata tidur
+            d.line([(ex+dx*s,ey+8*s),(ex+dx*s,ey+14*s)],fill=(40,22,14),width=max(1,int(2.4*s)))
+    # mulut kecil
+    d.arc([hx+arah*24*s-11*s,hy+10*s,hx+arah*24*s+13*s,hy+27*s],start=20,end=140,fill=gel,width=max(2,int(4*s)))
     if ratu:
-        d.polygon([(hx-20*s,hy-38*s),(hx-8*s,hy-66*s),(hx+4*s,hy-40*s),(hx+16*s,hy-66*s),(hx+26*s,hy-36*s)],fill=(250,200,60))
+        # mahkota ratu berdetail: pita + permata
+        d.polygon([(hx-24*s,hy-36*s),(hx-14*s,hy-70*s),(hx-2*s,hy-42*s),(hx+10*s,hy-72*s),(hx+22*s,hy-38*s)],fill=(246,192,58),outline=(190,138,32))
+        for dx in (-14,0,12):
+            d.ellipse([hx+(dx-4)*s,hy-46*s,hx+(dx+4)*s,hy-38*s],fill=(226,84,84))
+    # ---- kaki dekat (depan badan) ----
+    kaki(1)
     if bawa:
-        # daun makanan di atas kepala, tangkai ke mulut (tergenggam)
-        lx,ly=hx+arah*30*s,hy-105*s
-        d.line([(hx+arah*34*s,hy+14*s),(lx,ly+34*s)],fill=(70,140,55),width=max(3,int(7*s)))
-        d.polygon([(lx-62*s,ly+26*s),(lx-30*s,ly-30*s),(lx+28*s,ly-38*s),(lx+64*s,ly-6*s),(lx+30*s,ly+30*s),(lx-28*s,ly+34*s)],fill=(96,190,74),outline=(64,150,50))
-        d.line([(lx-54*s,ly+22*s),(lx+56*s,ly-8*s)],fill=(64,150,50),width=max(2,int(4*s)))
+        # daun berurat di atas kepala, tangkai tergenggam rahang
+        lx,ly=hx+arah*66*s,hy-118*s
+        rahang=(hx+arah*66*s,hy+22*s)
+        # tangkai dari rahang naik di depan wajah (tidak menyilang mata)
+        d.line([rahang,(hx+arah*84*s,hy-38*s),(lx-arah*58*s,ly+30*s)],fill=(76,120,48),width=max(3,int(7*s)),joint="curve")
+        d.line([rahang,(hx+arah*84*s,hy-38*s)],fill=(132,188,90),width=max(2,int(3*s)),joint="curve")
+        _daun_detail(d,lx,ly,s,arah=arah,sudut=-0.32)
     return hx,hy
+
+
+DUNIA=buat_dunia()
 
 def font(sz): return ImageFont.truetype(FONT,sz)
 
@@ -361,8 +626,8 @@ def frame(t):
             d.ellipse([px-r,py-r,px+r,py+r],fill=(160,105,60,170))
     # daun diletakkan di samping saat tidur
     if not bawa:
-        px,py=P(mx+150,FLOOR-6)
-        d.ellipse([px-52*k,py-26*k,px+52*k,py+20*k],fill=(96,190,74),outline=(64,150,50),width=3)
+        px,py=P(mx+158,FLOOR-14)
+        _daun_detail(d,px,py,1.05*k,arah=1,sudut=-0.10)
     # penyenggol di belakang, lalu utama di depan
     px,py=P(sx,FLOOR); gambar_semut(d,px,py,1.02*k,arah=1,langkah=s_langkah)
     px,py=P(mx+senggol,FLOOR); hx,hy=gambar_semut(d,px,py,1.18*k,arah=1,langkah=langkah,tidur=tidur,bawa=bawa)
@@ -377,7 +642,11 @@ def frame(t):
     if t>=t_label:
         pop=ease(clamp((t-t_label)/0.22)); skala=0.6+0.4*pop
         lw,lh=250*skala,104*skala; lx,ly=W/2-lw/2,150
+        d.rounded_rectangle([lx+6,ly+8,lx+lw+6,ly+lh+8],radius=int(20*skala),fill=(40,24,14,120))
         d.rounded_rectangle([lx,ly,lx+lw,ly+lh],radius=int(20*skala),fill=(255,248,225),outline=(150,100,55),width=5)
+        d.rounded_rectangle([lx+7,ly+7,lx+lw-7,ly+lh-7],radius=int(15*skala),outline=(226,196,150),width=3)
+        d.ellipse([W/2-9,ly+6,W/2+9,ly+24],fill=(214,84,72),outline=(150,44,38),width=3)
+        d.ellipse([W/2-4,ly+9,W/2+3,ly+16],fill=(255,190,180))
         teks_tengah(d,ly+lh/2-34*skala,"1 MENIT",int(58*skala),fill=(120,64,24),outline=(255,248,225),ow=2)
     # subtitle frasa terbakar pas ucapan
     frasa=[(T['semut'],T['tidur'],"Semut ini"),(T['tidur'],T['satu'],"tidur cuma"),
@@ -411,11 +680,11 @@ def main():
             f=frame(t).resize((W//2,H//2))
             sheet.paste(f,((i%3)*(W//2),(i//3)*(H//2)))
             dd=ImageDraw.Draw(sheet); dd.text(((i%3)*(W//2)+12,(i//3)*(H//2)+10),f"{t:.1f}s",font=font(30),fill=(255,255,0),stroke_width=3,stroke_fill=(0,0,0))
-        sheet.save(os.path.join(here,"sheet-uji-semut-v2-cek.jpg"),quality=88)
+        sheet.save(os.path.join(here,"sheet-uji-semut-v3-cek.jpg"),quality=88)
         print("sheet ok"); return
     buat_musik(os.path.join(here,"musik-semut.wav"))
     vo=os.path.join(here,"vo-semut.wav")
-    out=os.path.join(here,"uji-semut-5detik-v2.mp4")
+    out=os.path.join(here,"uji-semut-5detik-v3.mp4")
     cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
          "-r",str(FPS),"-i","-",
          "-i",vo,"-i",os.path.join(here,"musik-semut.wav"),
