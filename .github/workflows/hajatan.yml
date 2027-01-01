@@ -1,4 +1,4 @@
-name: Render Hajatan Mangga Babak 2 Latar-3D v2
+name: Render Hajatan Mangga Babak 2 Latar-3D v3
 on:
   push:
     branches: [hajatan-mangga]
@@ -17,15 +17,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: |
           cd hajatan
-          python render_babak2_latar3d_v2.py sheet
-          for i in 0 1 2 3 4 5 6 7; do python render_babak2_latar3d_v2.py chunk $i; done
-          python render_babak2_latar3d_v2.py gabung
+          python render_babak2_latar3d_v3.py sheet
+          for i in 0 1 2 3 4 5 6 7; do python render_babak2_latar3d_v3.py chunk $i; done
+          python render_babak2_latar3d_v3.py gabung
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak2-latar3d-v2
+          name: hajatan-babak2-latar3d-v3
           path: |
-            hajatan/babak2-latar3d-v2.mp4
-            hajatan/sheet-babak2-latar3d-v2-cek.jpg
-            hajatan/cek-babak2v2-frame-*.png
-            hajatan/babak2-v2-chunk*.mp4
+            hajatan/babak2-latar3d-v3.mp4
+            hajatan/sheet-babak2-latar3d-v3-cek.jpg
+            hajatan/cek-babak2v3-frame-*.png
+            hajatan/babak2-v3-chunk*.mp4

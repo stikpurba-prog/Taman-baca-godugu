@@ -12,6 +12,45 @@ sys.path.insert(0, str(pathlib.Path.home() / "workspace/toonai-tes"))
 import bangun as B
 
 
+def _span_grup(svg, mulai):
+    """indeks akhir (sesudah </g>) grup <g> yang mulai di `mulai`"""
+    kedalaman = 0
+    for m in re.finditer(r'<g[\s>]|</g>', svg[mulai:]):
+        kedalaman += -1 if m.group(0).startswith('</') else 1
+        if kedalaman == 0:
+            return mulai + m.end()
+    raise ValueError('grup tidak seimbang')
+
+
+def _gabung_grup(svg, nama):
+    """Gabung grup data-bagian bernama sama jadi satu grup.
+
+    bangun.py menggambar lengan kulit dan lengan baju sebagai dua grup
+    terpisah bernama sama (lengan_kanan/kiri, siku_kanan/kiri, siku):
+    kulit di belakang badan, baju di depan badan. Pemutar pose yang
+    hanya memutar grup pertama (count=1, dipakai sheet dan render
+    babak) membuat tangan berputar lepas dari lengan bajunya yang
+    tertinggal menggantung — baju dan tangan terlihat terpisah
+    (koreksi Bos 2027-01-01 07:02). Di sini isi grup pertama (kulit)
+    dipindah ke grup berikutnya (baju, lapisan depan badan), jadi
+    satu putaran menggerakkan kulit + baju + tangan bersama-sama dan
+    tangan selalu keluar menyatu dari ujung lengan baju. Urutan gambar
+    tetap kulit dulu lalu baju menimpanya.
+    """
+    pola = re.compile(rf'<g data-bagian="{nama}" data-px="(-?[\d.]+)" '
+                      rf'data-py="(-?[\d.]+)">')
+    while True:
+        semua = list(pola.finditer(svg))
+        if len(semua) < 2:
+            return svg
+        m1 = semua[0]
+        e1 = _span_grup(svg, m1.start())
+        isi1 = svg[m1.end():e1 - 4]
+        svg = svg[:m1.start()] + svg[e1:]
+        m2 = pola.search(svg)
+        svg = svg[:m2.end()] + isi1 + svg[m2.end():]
+
+
 def rig(c, sudut='depan', *args, **kwargs):
     """Rig tokoh baru TANPA garis potongan sambungan (perintah Bos
     2027-01-01: "Jangan sampai ada yang terlihat potongan nya"), plus
@@ -164,6 +203,17 @@ def rig(c, sudut='depan', *args, **kwargs):
     svg = re.sub(r'(fill="(?!none)[^"]*" stroke="[^"]*" stroke-width=")[\d.]+(")',
                  r'\g<1>0\2', svg)
     svg = re.sub(r'<path[^>]*fill="#d5a672"[^>]*/>', '', svg)
+    # --- baju dan tangan jangan sampai terpisah ---
+    # Koreksi Bos 2027-01-01 07:02 "Baju dan tanga. Tolong jangan
+    # sampai terpisah" + "Itu ada yang terpisah": lengan kulit dan
+    # lengan baju dua grup bernama sama, putaran pose count=1 hanya
+    # memutar kulitnya sehingga tangan lepas dari baju yang tertinggal
+    # menggantung (terlihat di semua tokoh baru pose berakting v4,
+    # lengan panjang maupun pendek; samping lengan panjang di siku).
+    # Gabung jadi satu grup per sendi supaya berputar bersama.
+    for nama in ('lengan_kanan', 'lengan_kiri',
+                 'siku_kanan', 'siku_kiri', 'siku'):
+        svg = _gabung_grup(svg, nama)
     return svg
 
 PD = lambda c: ('pendek', c, 'sedang')
