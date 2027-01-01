@@ -1,0 +1,27 @@
+name: Render Sarang Uji Kamera v1
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: |
+          cd ide-sarang
+          python render_uji_kamera.py ${{ matrix.chunk }} 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sarang-uji-kamera-chunk-${{ matrix.chunk }}
+          path: ide-sarang/sarang-uji-kamera-v1-chunk${{ matrix.chunk }}.mp4
