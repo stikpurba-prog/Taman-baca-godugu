@@ -1,4 +1,4 @@
-name: Render Hajatan Mangga Babak 2 Latar-3D v3
+name: Render Uji Semut 5 Detik v1
 on:
   push:
     branches: [hajatan-mangga]
@@ -6,26 +6,22 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright pillow
-      - run: playwright install --with-deps chromium
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install pillow
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
-          cd hajatan
-          python render_babak2_latar3d_v3.py sheet
-          for i in 0 1 2 3 4 5 6 7; do python render_babak2_latar3d_v3.py chunk $i; done
-          python render_babak2_latar3d_v3.py gabung
+          cd uji-semut
+          python render_uji_semut.py sheet
+          python render_uji_semut.py render
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hajatan-babak2-latar3d-v3
+          name: uji-semut-5detik-v1
           path: |
-            hajatan/babak2-latar3d-v3.mp4
-            hajatan/sheet-babak2-latar3d-v3-cek.jpg
-            hajatan/cek-babak2v3-frame-*.png
-            hajatan/babak2-v3-chunk*.mp4
+            uji-semut/uji-semut-5detik-v1.mp4
+            uji-semut/sheet-uji-semut-cek.jpg
