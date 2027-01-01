@@ -1,0 +1,477 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#111;font-family:'DejaVu Sans',Arial,sans-serif}
+#app{position:relative;width:720px;height:1280px}
+canvas{display:block}
+#sub{position:absolute;left:0;right:0;bottom:74px;text-align:center;font-size:60px;-webkit-text-stroke:2px #000;font-weight:800;letter-spacing:1px;color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,0 4px 10px rgba(0,0,0,.7);pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);padding:9px 16px;border-radius:10px;border:3px solid #fff;font-size:30px;font-weight:800;letter-spacing:.5px;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.chip{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:rgba(20,20,20,.82);color:#fff;padding:9px 20px;border-radius:999px;border:3px solid #fff;font-size:30px;font-weight:800;letter-spacing:2px;white-space:nowrap;pointer-events:none}
+#lines{position:absolute;inset:0;pointer-events:none}
+</style></head><body><div id="app">
+<svg id="lines" width="720" height="1280"></svg><div id="labels"></div>
+<div id="chip" class="chip" style="display:none"></div><div id="sub"></div></div>
+<script type="importmap">{"imports":{"three":"__THREE__"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const T = __TIMING__; // {dur, shots:[{s,e}], words:[{w,s,e}], labels:[{s,e,text,color,anchor:[x,y,z]}]}
+const W=720,H=1280;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(W,H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.32;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.getElementById('app').prepend(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a1d20);
+scene.fog=new THREE.Fog(0x1a1d20,16,34);
+const camera=new THREE.PerspectiveCamera(44,W/H,0.1,100);
+
+// ---------- cahaya ----------
+scene.add(new THREE.HemisphereLight(0xfff2df,0x4a4238,1.4));
+const sun=new THREE.DirectionalLight(0xffe7c4,3.4);
+sun.position.set(6,9,5); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-9;sun.shadow.camera.right=9;sun.shadow.camera.top=9;sun.shadow.camera.bottom=-9;
+sun.shadow.bias=-0.0004; sun.shadow.radius=4;
+scene.add(sun); scene.add(sun.target);
+const fill=new THREE.PointLight(0xbfd4ff,34,32,1.8); fill.position.set(-6,5,7); scene.add(fill);
+const nestLight=new THREE.PointLight(0xffd9a0,60,28,1.6); nestLight.position.set(30,4.8,6); scene.add(nestLight);
+const nestLight2=new THREE.PointLight(0xffe2b8,34,24,1.6); nestLight2.position.set(27.5,2.2,5); scene.add(nestLight2);
+const nestLight3=new THREE.PointLight(0xffe2b8,34,24,1.6); nestLight3.position.set(32.5,2.2,5); scene.add(nestLight3);
+
+// ---------- tekstur prosedural ----------
+function canvasTex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const granite=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#454b54';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const v=52+rnd()*88;g.fillStyle=`rgb(${v},${v+3},${v+8})`;g.fillRect(rnd()*w,rnd()*h,1.6,1.6);}
+ for(let i=0;i<260;i++){g.fillStyle='rgba(210,220,235,.5)';g.fillRect(rnd()*w,rnd()*h,1.2,1.2);}
+ for(let i=0;i<26;i++){g.strokeStyle='rgba(190,200,215,.34)';g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);
+  for(let k=0;k<5;k++){x+=(rnd()-.5)*130;y+=(rnd()-.5)*60;g.lineTo(x,y);}g.stroke();}},3,2);
+const tiles=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#cfd6d2';g.fillRect(0,0,w,h);
+ const tw=128,th=64;for(let y=0;y<h/th;y++)for(let x=-1;x<w/tw+1;x++){const ox=x*tw+(y%2?tw/2:0);
+  const gr=g.createLinearGradient(ox,y*th,ox,y*th+th);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#d3dcd6');
+  g.fillStyle=gr;g.fillRect(ox+3,y*th+3,tw-6,th-6);}},4,2);
+const wood=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#7a5230';g.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++){g.strokeStyle=`rgba(${40+rnd()*60},${22+rnd()*34},10,${.25+rnd()*.4})`;g.lineWidth=1+rnd()*3;
+  g.beginPath();const y=rnd()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+(rnd()-.5)*14,w*.7,y+(rnd()-.5)*14,w,y);g.stroke();}},2,1);
+const soil=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#715a41';g.fillRect(0,0,w,h);
+ for(let i=0;i<7000;i++){const v=rnd();g.fillStyle=v<.5?'rgba(58,42,28,.6)':'rgba(196,164,120,.6)';
+  g.beginPath();g.arc(rnd()*w,rnd()*h,1+rnd()*3,0,7);g.fill();}},3,3);
+const bottleLabel=canvasTex(512,640,(g,w,h)=>{g.fillStyle='#f4c542';g.fillRect(0,0,w,h);
+ g.fillStyle='#14532d';g.fillRect(0,0,w,150);g.fillStyle='#fff';g.font='900 76px Arial';g.textAlign='center';
+ g.fillText('SEMPROT',w/2,102);g.fillStyle='#7f1d1d';g.font='900 118px Arial';g.fillText('ANTI',w/2,300);
+ g.fillStyle='#3f2a10';g.font='900 96px Arial';g.fillText('SEMUT',w/2,424);
+ g.fillStyle='#5a2d10';g.beginPath();g.ellipse(196,516,52,34,0,0,7);g.fill();
+ g.beginPath();g.ellipse(268,508,34,28,0,0,7);g.fill();g.beginPath();g.arc(322,500,28,0,7);g.fill();
+ g.strokeStyle='#5a2d10';g.lineWidth=9;g.beginPath();g.moveTo(340,478);g.quadraticCurveTo(386,438,420,452);g.stroke();
+ g.beginPath();g.moveTo(336,484);g.quadraticCurveTo(374,492,398,522);g.stroke();
+ g.fillStyle='#14532d';g.fillRect(0,566,w,74);});
+const jarLabel=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff7e0';g.fillRect(0,0,w,h);
+ g.strokeStyle='#b45309';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
+ g.fillStyle='#92400e';g.font='900 72px Arial';g.textAlign='center';g.fillText('GULA',w/2,104);});
+
+const M={
+ counter:new THREE.MeshPhysicalMaterial({map:granite,roughness:.32,metalness:.05,clearcoat:.85,clearcoatRoughness:.22}),
+ tile:new THREE.MeshStandardMaterial({map:tiles,roughness:.35}),
+ wood:new THREE.MeshStandardMaterial({map:wood,roughness:.7}),
+ soil:new THREE.MeshStandardMaterial({map:soil,roughness:1}),
+ soilDark:new THREE.MeshStandardMaterial({map:soil,color:0xc4a37c,roughness:1}),
+ white:new THREE.MeshStandardMaterial({color:0xf5f2ea,roughness:.4}),
+ steel:new THREE.MeshStandardMaterial({color:0xb9c0c7,roughness:.3,metalness:.85}),
+ glass:new THREE.MeshPhysicalMaterial({color:0xdfeaf2,roughness:.08,metalness:0,transparent:true,opacity:.32,clearcoat:1}),
+ sugar:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55}),
+ bait:new THREE.MeshPhysicalMaterial({color:0xf2b544,roughness:.25,clearcoat:.7,transparent:true,opacity:.94}),
+ green:new THREE.MeshPhysicalMaterial({color:0x166534,roughness:.28,clearcoat:.8}),
+ red:new THREE.MeshStandardMaterial({color:0xb91c1c,roughness:.45}),
+ egg:new THREE.MeshPhysicalMaterial({color:0xf7f1df,roughness:.35,clearcoat:.5}),
+};
+function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function cyl(rt,rb,h,mat,x,y,z,parent=scene,seg=28){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function sph(r,mat,x,y,z,parent=scene,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,26,20),mat);
+ m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+// ---------- dapur ----------
+const kitchen=new THREE.Group(); scene.add(kitchen);
+const counter=box(15,0.35,8.6,M.counter,0,-0.18,0.4,kitchen);
+box(15,3.4,0.3,M.wood,0,-2.05,4.45,kitchen);                       // muka kabinet
+for(let i=-2;i<=2;i++) box(2.5,2.7,0.08,M.wood,i*2.95,-2.0,4.63,kitchen);
+const wall=box(15,9,0.3,M.tile,0,4.4,-3.85,kitchen); wall.castShadow=false;
+box(15,0.5,1.1,M.wood,0,5.6,-3.3,kitchen);                          // rak atas
+// jendela cahaya kanan
+const win=box(2.6,3.4,0.1,new THREE.MeshBasicMaterial({color:0xfff3d6}),5.4,3.4,-3.66,kitchen); win.castShadow=false;
+box(2.8,0.12,0.14,M.white,5.4,5.15,-3.6,kitchen);box(2.8,0.12,0.14,M.white,5.4,1.65,-3.6,kitchen);
+box(0.12,3.6,0.14,M.white,4.05,3.4,-3.6,kitchen);box(0.12,3.6,0.14,M.white,6.75,3.4,-3.6,kitchen);
+box(0.08,3.4,0.1,M.white,5.4,3.4,-3.62,kitchen);
+// stoples gula + mangkuk gula (tujuan jalur)
+const jar=new THREE.Group(); jar.position.set(4.9,0,-2.4); kitchen.add(jar);
+cyl(0.85,0.9,2.0,M.glass,0,1.0,0,jar); cyl(0.8,0.85,1.25,M.sugar,0,0.65,0,jar);
+cyl(0.92,0.92,0.22,M.wood,0,2.1,0,jar);
+const bowl=new THREE.Group(); bowl.position.set(3.1,0,1.15); kitchen.add(bowl);
+const bowlMesh=new THREE.Mesh(new THREE.SphereGeometry(0.95,32,18,0,Math.PI*2,Math.PI*0.45,Math.PI*0.55),
+ new THREE.MeshPhysicalMaterial({color:0xe8e2d4,roughness:.25,clearcoat:.8,side:THREE.DoubleSide}));
+bowlMesh.position.y=0.78;bowlMesh.castShadow=bowlMesh.receiveShadow=true;bowl.add(bowlMesh);
+sph(0.72,M.sugar,0,0.62,0,bowl,1,0.45,1);
+for(let i=0;i<26;i++){const a=rnd()*6.28,r=rnd()*0.55;
+ sph(0.05+rnd()*0.05,M.sugar,Math.cos(a)*r,0.88+rnd()*0.08,Math.sin(a)*r,bowl);}
+// cangkir + sendok + remah
+cyl(0.34,0.29,0.7,M.white,-4.3,0.35,-2.5,kitchen);
+const crumbMat=new THREE.MeshStandardMaterial({color:0x9a7648,roughness:.9});
+for(let i=0;i<22;i++) sph(0.02+rnd()*0.03,crumbMat,-4.5+rnd()*8,0.03,-2.4+rnd()*4.6,kitchen,1,0.6,1);
+// celah dinding asal jalur
+const crack=box(0.9,0.34,0.12,new THREE.MeshBasicMaterial({color:0x0a0a0a}),-4.7,0.18,-3.66,kitchen);
+box(1.15,0.1,0.16,M.white,-4.7,0.02,-3.6,kitchen); // lis bawah
+// detail dapur: gagang kabinet, stopkontak, alat gantung, talenan, tanaman, lampu gantung, label gula
+for(let i=-2;i<=2;i++) cyl(0.035,0.035,0.7,M.steel,i*2.95,-0.85,4.72,kitchen).rotation.z=Math.PI/2;
+box(0.55,0.8,0.08,M.white,-2.2,2.3,-3.66,kitchen);
+sph(0.07,M.red,-2.2,2.48,-3.6,kitchen); sph(0.07,M.steel,-2.2,2.14,-3.6,kitchen);
+for(let i=0;i<4;i++){const x=-5.6+i*0.85;
+ cyl(0.025,0.025,0.85,M.steel,x,4.95,-3.45,kitchen);
+ if(i%2===0) sph(0.24,M.steel,x,4.42,-3.45,kitchen,1,1.25,0.28);
+ else box(0.3,0.55,0.06,M.wood,x,4.4,-3.45,kitchen);}
+const board=box(1.5,2.0,0.09,M.wood,-5.9,1.0,-3.35,kitchen); board.rotation.x=-0.12;
+cyl(0.42,0.32,0.62,new THREE.MeshStandardMaterial({color:0xb45309,roughness:.7}),6.2,0.31,-2.9,kitchen);
+for(let i=0;i<9;i++){const a=i/9*6.28;
+ const leaf=sph(0.34,new THREE.MeshStandardMaterial({color:0x2e7d32,roughness:.8}),
+  6.2+Math.cos(a)*0.34,1.05+ (i%3)*0.22,-2.9+Math.sin(a)*0.3,kitchen,1.5,0.32,0.55); leaf.rotation.y=-a;}
+cyl(0.03,0.03,1.7,M.steel,0,6.9,-0.6,kitchen);
+const shade=cyl(0.18,0.85,0.75,M.green,0,5.85,-0.6,kitchen);
+sph(0.2,new THREE.MeshBasicMaterial({color:0xfff0c0}),0,5.5,-0.6,kitchen);
+const jarLbl=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.66),new THREE.MeshStandardMaterial({map:jarLabel,roughness:.4}));
+jarLbl.position.set(4.9,1.05,-1.48); kitchen.add(jarLbl);
+box(3.4,0.14,0.7,M.wood,2.6,3.55,-3.45,kitchen);
+for(let i=0;i<4;i++){const jx=1.35+i*0.85;
+ cyl(0.3,0.32,0.85,M.glass,jx,4.05,-3.45,kitchen);
+ cyl(0.27,0.29,0.55,new THREE.MeshStandardMaterial({color:[0xd97706,0xb91c1c,0x65a30d,0xf59e0b][i],roughness:.7}),jx,3.9,-3.45,kitchen);
+ cyl(0.33,0.33,0.12,M.wood,jx,4.53,-3.45,kitchen);}
+const clock=cyl(0.62,0.62,0.1,M.white,-1.6,4.6,-3.62,kitchen); clock.rotation.x=Math.PI/2;
+const clockRim=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.06,10,36),M.wood);
+clockRim.position.set(-1.6,4.6,-3.55); kitchen.add(clockRim);
+box(0.07,0.42,0.05,new THREE.MeshBasicMaterial({color:0x222222}),-1.6,4.78,-3.52,kitchen);
+const minHand=box(0.06,0.52,0.05,new THREE.MeshBasicMaterial({color:0x222222}),-1.42,4.6,-3.52,kitchen);
+minHand.rotation.z=-Math.PI/2;
+
+// botol semprot (berdiri di meja, miring saat menyemprot, disingkirkan shot 7)
+const bottle=new THREE.Group(); bottle.position.set(1.7,0,-0.9); kitchen.add(bottle);
+const bBody=cyl(0.52,0.58,1.9,M.green,0,0.95,0,bottle);
+cyl(0.565,0.585,1.18,new THREE.MeshPhysicalMaterial({color:0xf4c542,roughness:.32,clearcoat:.7}),0,0.92,0,bottle);
+const bLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.86,1.08),new THREE.MeshStandardMaterial({map:bottleLabel,roughness:.35}));
+bLabel.position.set(0,0.92,0.585);bottle.add(bLabel);
+cyl(0.3,0.48,0.4,M.green,0,2.05,0,bottle);
+cyl(0.13,0.13,0.42,M.red,0,2.42,0,bottle);
+const nozzle=box(0.62,0.2,0.24,M.red,-0.3,2.58,0,bottle);
+box(0.16,0.5,0.2,M.red,0.28,2.32,0,bottle).rotation.z=0.5; // pelatuk
+
+// tetes umpan gel
+const baitDrop=sph(0.30,M.bait,0.55,0.12,1.62,kitchen,1,0.42,1);
+baitDrop.visible=false;
+const baitBits=[]; for(let i=0;i<14;i++){const b=sph(0.07,M.bait,0,0,0,kitchen);b.visible=false;baitBits.push(b);}
+
+// kabut semprotan (partikel analitik)
+function makeMist(n,color,size){const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+ const m=new THREE.PointsMaterial({color,size,transparent:true,opacity:0,depthWrite:false});
+ const p=new THREE.Points(g,m);p.frustumCulled=false;scene.add(p);return p;}
+const mist=makeMist(420,0xeaf4ff,0.085), mistNest=makeMist(420,0xeaf4ff,0.09);
+const mistSeed=Array.from({length:420},()=>({a:rnd()*6.283,r:rnd(),v:0.7+rnd()*0.9,ph:rnd()}));
+
+// ---------- sarang di dalam dinding (set x=30) ----------
+const nest=new THREE.Group(); nest.position.x=30; scene.add(nest);
+const nestFloor=box(11,0.35,13,new THREE.MeshStandardMaterial({map:soil,color:0xbd9668,roughness:1}),0,-0.18,2.4,nest);
+box(11,7.5,0.35,M.soilDark,0,3.6,-3.6,nest);
+box(0.35,7.5,13,M.soilDark,-5.5,3.6,2.4,nest);
+box(0.35,7.5,13,M.soilDark,5.5,3.6,2.4,nest);
+box(11,0.4,7.6,M.soilDark,0,7.2,0.2,nest);
+// batu + akar di rongga
+for(let i=0;i<34;i++) sph(0.1+rnd()*0.3,new THREE.MeshStandardMaterial({color:0x6b5b47,roughness:1}),
+ -5+rnd()*10,0.05,-3+rnd()*6,nest,1,0.55,1);
+const rootMat=new THREE.MeshStandardMaterial({color:0x6b4a2c,roughness:1});
+// lapisan tanah dinding belakang supaya bagian atas terbaca, bukan gelap kosong
+const strataCols=[0x8a6b4a,0x75573c,0x96754f,0x7d5f40,0x8f6f4b];
+[1.7,3.0,4.3,5.6,6.8].forEach((y,i)=>{
+ const st=box(10.9,0.34,0.1,new THREE.MeshStandardMaterial({map:soil,color:strataCols[i],roughness:1}),0,y,-3.38,nest);
+ st.castShadow=false;});
+for(let i=0;i<26;i++) sph(0.09+rnd()*0.17,new THREE.MeshStandardMaterial({color:0x877052,roughness:1}),
+ -5.1+rnd()*10.2,1.2+rnd()*5.6,-3.36,nest,1,0.75,0.28);
+// lubang terowongan di dinding atas dengan bibir tanah
+for(const [hx,hy,hr] of [[-3.5,5.0,0.62],[3.6,5.45,0.55],[0.1,6.15,0.48],[-4.4,3.6,0.42],[4.5,3.9,0.42]]){
+ const hole=new THREE.Mesh(new THREE.CircleGeometry(hr,28),new THREE.MeshBasicMaterial({color:0x140d07}));
+ hole.position.set(hx,hy,-3.4); nest.add(hole);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(hr,0.09,10,28),
+  new THREE.MeshStandardMaterial({map:soil,color:0xa8835f,roughness:1}));
+ rim.position.set(hx,hy,-3.36); rim.castShadow=rim.receiveShadow=true; nest.add(rim);}
+// bata pondasi di paling atas rongga
+const brickMat=new THREE.MeshStandardMaterial({color:0xa85f3d,roughness:.9});
+for(let r2=0;r2<2;r2++)for(let i=0;i<9;i++)
+ box(1.12,0.42,0.18,brickMat,-4.8+i*1.2+(r2?0.6:0),7.55+r2*0.46,-3.42,nest);
+// undakan ruang telur kiri-kanan di dinding
+for(const sx of[-3.9,3.9]){
+ box(2.5,0.28,1.5,M.soilDark,sx,2.55,-2.7,nest);
+ for(let i=0;i<22;i++) sph(0.13,M.egg,sx-0.85+rnd()*1.7,2.82+rnd()*0.22,-2.95+rnd()*0.7,nest,1.25,0.8,0.9);}
+for(let i=0;i<7;i++){const x=-4.8+i*1.6;const curve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(x,7.1,-3.15),new THREE.Vector3(x+0.45,5.1,-2.95),new THREE.Vector3(x-0.35,3.3,-2.85),new THREE.Vector3(x+0.55,1.3,-2.55)]);
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,22,0.08,9),rootMat);tube.castShadow=true;nest.add(tube);
+ for(let b2=0;b2<3;b2++){const by=5.6-b2*1.5,dir2=(i+b2)%2?1:-1;
+  const bc=new THREE.CatmullRomCurve3([new THREE.Vector3(x+dir2*0.2,by,-2.95),
+   new THREE.Vector3(x+dir2*0.75,by-0.55,-2.8),new THREE.Vector3(x+dir2*1.05,by-1.25,-2.6)]);
+  const bt=new THREE.Mesh(new THREE.TubeGeometry(bc,14,0.04,7),rootMat);bt.castShadow=true;nest.add(bt);}}
+// tumpukan telur (3 sarang: utama + dua baru)
+function eggPile(cx,cz,n,spread){const g=new THREE.Group();g.position.set(cx,0,cz);nest.add(g);const eggs=[];
+ for(let i=0;i<n;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*spread;
+  const e=sph(0.145,M.egg,Math.cos(a)*r,0.1+ (1-r/spread)*0.34*rnd(),Math.sin(a)*r*0.62,g,1.25,0.8,0.9);
+  e.rotation.y=rnd()*3;eggs.push(e);} return {g,eggs};}
+const pileMain=eggPile(0,-0.9,80,1.75);
+const pileL=eggPile(-1.35,0.7,48,0.9), pileR=eggPile(1.35,0.7,48,0.9);
+pileL.g.visible=pileR.g.visible=false;
+// larva putih melengkung
+for(let i=0;i<16;i++){const a=rnd()*6.28,r=rnd()*1.7;
+ const l=sph(0.19,M.egg,Math.cos(a)*r,0.12,-0.7+Math.sin(a)*r*0.6,nest,1.7,0.75,0.85);l.rotation.y=rnd()*3;}
+
+// ---------- semut ----------
+const antMats={
+ body:new THREE.MeshPhysicalMaterial({color:0xb06127,roughness:.32,clearcoat:.75}),
+ dark:new THREE.MeshPhysicalMaterial({color:0x743d18,roughness:.35,clearcoat:.7}),
+ queen:new THREE.MeshPhysicalMaterial({color:0x934a1a,roughness:.3,clearcoat:.85}),
+ eye:new THREE.MeshPhysicalMaterial({color:0x120a06,roughness:.12,clearcoat:1}),
+ leg:new THREE.MeshStandardMaterial({color:0x653a1a,roughness:.55}),
+};
+function makeAnt(scale=1,queen=false){
+ const g=new THREE.Group(); const mat=queen?antMats.queen:antMats.body;
+ const abdomen=sph(0.30,mat,-0.42,0.30,0,g,1.45,0.95,0.92);
+ // garis segmen perut
+ for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(0.27-i*0.015,0.018,8,24),antMats.dark);
+  ring.position.set(-0.58+i*0.17,0.30,0);ring.rotation.y=Math.PI/2;ring.scale.set(1,0.95,1);g.add(ring);}
+ sph(0.09,antMats.dark,-0.08,0.30,0,g);                       // petiole
+ const thorax=sph(0.19,mat,0.14,0.32,0,g,1.35,0.9,0.85);
+ const headG=new THREE.Group(); headG.position.set(0.42,0.36,0); g.add(headG);
+ sph(0.21,mat,0.08,0,0,headG,1.1,0.95,0.95);
+ sph(0.055,antMats.eye,0.16,0.07,0.15,headG); sph(0.055,antMats.eye,0.16,0.07,-0.15,headG);
+ for(const s of[1,-1]){ // rahang
+  const jaw=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.24,10),antMats.dark);
+  jaw.position.set(0.34,-0.06,s*0.09);jaw.rotation.z=-1.9;jaw.rotation.y=s*0.5;jaw.castShadow=true;headG.add(jaw);}
+ const ants=[];
+ for(const s of[1,-1]){ // antena berengsel, pangkal di kepala
+  const ag=new THREE.Group(); ag.position.set(0.2,0.14,s*0.09); headG.add(ag);
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(0.22,0.2,s*0.1),
+   new THREE.Vector3(0.42,0.24,s*0.24),new THREE.Vector3(0.58,0.12,s*0.38)]);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,14,0.02,6),antMats.leg);tube.castShadow=true;ag.add(tube);
+  sph(0.035,antMats.dark,0.58,0.12,s*0.38,ag); ants.push(ag);}
+ const legs=[];
+ const hipX=[0.30,0.13,-0.04];
+ for(let i=0;i<3;i++)for(const s of[1,-1]){
+  const hip=new THREE.Group(); hip.position.set(hipX[i],0.28,s*0.13); g.add(hip);
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.024,0.42,8),antMats.leg);
+  upper.position.set(0,0.1,s*0.17);upper.rotation.x=s*1.05;upper.castShadow=true;hip.add(upper);
+  const knee=new THREE.Group(); knee.position.set(0,0.2,s*0.34); hip.add(knee);
+  const lower=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.013,0.52,8),antMats.leg);
+  lower.position.set(0,-0.24,s*0.05);lower.rotation.x=-s*0.18;lower.castShadow=true;knee.add(lower);
+  legs.push({hip,knee,side:s,idx:i});}
+ // muatan di rahang (gula/umpan) tersembunyi awal
+ const load=sph(0.11,M.bait,0.42,-0.1,0,headG); load.visible=false;
+ g.scale.setScalar(scale);
+ g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ return {g,headG,ants,legs,load,abdomen,phase:rnd()*6.28};
+}
+// gait tripod: kaki (0K,1Ka,2K) sefase, lawan fasenya; ayun sinkron jarak tempuh
+function gait(ant,dist,speedAmt,t){
+ const stride=0.34; const ph=dist/stride*Math.PI; // setengah siklus per stride
+ for(const L of ant.legs){
+  const tripod=((L.idx+(L.side>0?0:1))%2===0)?0:Math.PI;
+  const a=ph+tripod;
+  L.hip.rotation.y=Math.sin(a)*0.5*speedAmt;
+  L.knee.rotation.y=Math.max(0,Math.sin(a+0.7))*0.35*speedAmt;
+  L.hip.rotation.x=L.side*Math.max(0,Math.cos(a))*0.12*speedAmt; // angkat saat melangkah
+ }
+ ant.g.position.y+=Math.abs(Math.sin(ph))*0.035*speedAmt; // badan naik-turun halus
+ ant.headG.rotation.y=Math.sin(t*1.7+ant.phase)*0.08;
+ ant.ants[0].rotation.z=Math.sin(t*3.1+ant.phase)*0.1+Math.sin(ph-0.9)*0.06*speedAmt; // lag
+ ant.ants[1].rotation.z=Math.sin(t*3.1+ant.phase+1.3)*0.1+Math.sin(ph-0.9)*0.06*speedAmt;
+ ant.abdomen.scale.y=0.95+Math.sin(t*2.2+ant.phase)*0.02; // napas
+}
+
+// jalur semut di meja: celah dinding -> mangkuk gula
+const trail=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-4.7,0,-3.3),new THREE.Vector3(-4.2,0,-1.9),new THREE.Vector3(-2.9,0,-1.15),
+ new THREE.Vector3(-1.4,0,-0.2),new THREE.Vector3(-0.1,0,0.75),new THREE.Vector3(1.15,0,1.28),
+ new THREE.Vector3(2.25,0,1.2),new THREE.Vector3(2.95,0,1.12)]);
+const trailLen=trail.getLength();
+const trailAnts=[];
+for(let i=0;i<18;i++){const a=makeAnt(0.45+rnd()*0.08);scene.add(a.g);
+ trailAnts.push({...a,off:i/18,dir:i%3===2?-1:1,lane:(i%2?0.1:-0.1),sp:0.9+rnd()*0.25});}
+// semut sarang + ratu
+const queens=[];
+for(let i=0;i<3;i++){const q=makeAnt(0.94,true);nest.add(q.g);queens.push(q);}
+const nestAnts=[];
+for(let i=0;i<18;i++){const a=makeAnt(0.43+rnd()*0.08);nest.add(a.g);
+ nestAnts.push({...a,cx:(rnd()-.5)*5.0,cz:-0.5+(rnd()-.5)*3.0,r:0.9+rnd()*1.7,sp:(0.25+rnd()*0.4)*(rnd()<.5?1:-1),ph:rnd()*6.28});}
+
+// ---------- easing & bantu ----------
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sstep=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
+const easeIO=v=>{v=clamp(v,0,1);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+// kamera per shot: [posA,posB,lookA,lookB] diinterpolasi smoothstep sepanjang shot
+const CAM=[
+ [[-2.6,2.6,6.6],[-1.8,2.1,5.4],[0.7,0.9,-0.7],[0.5,0.7,-0.4]],
+ [[-5.2,3.0,4.2],[-2.4,2.4,5.2],[-3.4,0.1,-1.6],[-1.0,0.1,0.0]],
+ [[30,3.1,8.2],[30,2.7,7.0],[30,1.15,-0.7],[30,1.15,-0.7]],
+ [[30,3.4,8.6],[30,3.0,7.6],[30,1.05,-0.4],[30,1.05,-0.4]],
+ [[27.8,3.0,8.0],[30.4,2.8,7.4],[29.4,1.0,-0.8],[30.2,1.0,-0.6]],
+ [[30,3.9,10.6],[30,4.2,11.6],[30,0.95,0.0],[30,0.95,0.2]],
+ [[2.2,3.1,7.6],[1.4,2.6,6.2],[0.2,0.6,-0.2],[0.1,0.4,0.8]],
+ [[3.0,2.9,6.6],[2.0,2.3,5.2],[0.6,0.3,1.4],[0.55,0.25,1.55]],
+ [[2.0,2.3,5.2],[-2.8,2.7,5.0],[0.55,0.25,1.55],[-3.2,0.2,-1.5]],
+ [[30,3.1,8.2],[30,2.7,7.0],[30,1.15,-0.7],[30,1.15,-0.7]],
+ [[30,3.0,7.8],[30,3.9,9.8],[30,1.0,-0.5],[30,0.95,-0.3]],
+];
+function shotAt(t){for(let i=0;i<T.shots.length;i++)if(t<T.shots[i].e)return i;return T.shots.length-1;}
+
+// label HTML + garis
+const labelBox=document.getElementById('labels'), svg=document.getElementById('lines');
+const labelEls=T.labels.map(L=>{const d=document.createElement('div');d.className='lbl';
+ d.textContent=L.text;d.style.background=L.color;d.style.display='none';labelBox.appendChild(d);
+ const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+ line.setAttribute('stroke',L.color);line.setAttribute('stroke-width','2.5');line.style.display='none';
+ svg.appendChild(line);
+ const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ dot.setAttribute('r','5');dot.setAttribute('fill',L.color);dot.style.display='none';svg.appendChild(dot);
+ return {d,line,dot,L};});
+const chipEl=document.getElementById('chip'), subEl=document.getElementById('sub');
+const projV=new THREE.Vector3();
+function placeLabels(t){
+ for(const {d,line,dot,L} of labelEls){
+  const on=t>=L.s&&t<L.e;
+  if(!on){d.style.display=line.style.display=dot.style.display='none';continue;}
+  const k=easeIO((t-L.s)/0.35); // muncul membesar halus
+  projV.copy(V3(L.anchor)).project(camera);
+  const ax=(projV.x*0.5+0.5)*W, y=(-projV.y*0.5+0.5)*H;
+  d.style.display='block';
+  const half=Math.min(330,(d.offsetWidth||220)/2+10);
+  const x=clamp(ax,half,W-half);
+  const ly=Math.max(92,y-108);
+  d.style.left=x+'px';d.style.top=ly+'px';
+  d.style.opacity=k;d.style.transform=`translate(-50%,-100%) scale(${0.7+0.3*k})`;
+  line.style.display=dot.style.display='block';
+  line.setAttribute('x1',x);line.setAttribute('y1',ly+4);line.setAttribute('x2',ax);line.setAttribute('y2',y);
+  line.setAttribute('opacity',k);dot.setAttribute('cx',ax);dot.setAttribute('cy',y);dot.setAttribute('opacity',k);
+ }
+}
+
+// mist analitik dari mulut botol ke arah jalur
+function updateMist(points,origin,dirVec,age01,spread){
+ const pos=points.geometry.attributes.position;
+ for(let i=0;i<mistSeed.length;i++){const s=mistSeed[i];
+  const age=((age01+s.ph)%1);
+  const d=age*3.4*s.v;
+  const px=origin.x+dirVec.x*d+Math.cos(s.a)*spread*age*s.r;
+  const py=Math.max(0.06,origin.y+dirVec.y*d-age*age*1.5+Math.sin(s.a)*spread*0.5*age*s.r);
+  const pz=origin.z+dirVec.z*d+Math.sin(s.a)*spread*age*s.r;
+  pos.setXYZ(i,px,py,pz);}
+ pos.needsUpdate=true;
+ points.material.opacity=0.5;
+}
+
+const tmpP=new THREE.Vector3(), tmpT=new THREE.Vector3(), tmpN=new THREE.Vector3();
+window.setTime=function(t){
+ const si=shotAt(t), sh=T.shots[si];
+ const lt=clamp((t-sh.s)/(sh.e-sh.s),0,1), ek=sstep(lt);
+ // kamera luncur halus dalam shot
+ const c=CAM[si];
+ camera.position.lerpVectors(V3(c[0]),V3(c[1]),ek);
+ const look=new THREE.Vector3().lerpVectors(V3(c[2]),V3(c[3]),ek);
+ camera.lookAt(look);
+ // fase cerita global (detik mulai tiap kalimat)
+ const S=T.shots.map(x=>x.s);
+ const spray1 = t<S[1] ? sstep((t-S[0]-0.15)/0.5)*(1-sstep((t-S[1]+0.55)/0.5)) : 0;
+ const bottleAway = easeIO((t-S[6])/1.1);            // botol disingkirkan kalimat 7
+ const baitIn = easeIO((t-S[7]-0.55)/0.55);          // umpan muncul kalimat 8
+ const slowDown = 1-0.92*easeIO((t-S[10]-0.8)/2.2);  // sarang berhenti kalimat 11
+ // botol: miring menyemprot, lalu geser menjauh tegak
+ bottle.position.set(lerp(1.7,2.7,bottleAway),0,lerp(-0.9,-2.3,bottleAway));
+ bottle.rotation.z=0.34*spray1*(1-bottleAway);
+ bottle.rotation.y=lerp(-0.1,0.3,bottleAway);
+ // umpan jatuh memantul lembut (ease + squash)
+ baitDrop.visible=baitIn>0;
+ if(baitDrop.visible){const drop=easeIO(baitIn);
+  baitDrop.position.y=lerp(2.6,0.12,drop);
+  const sq=1+Math.sin(clamp(baitIn,0,1)*Math.PI)*0.25*(baitIn<1?1:0);
+  baitDrop.scale.set(sq,0.42/Math.sqrt(sq),sq);}
+ // kabut semprotan dapur (kalimat 1) & sarang (kalimat 5)
+ if(spray1>0.02){mist.visible=true;
+  const origin=new THREE.Vector3(1.32,2.58,-0.9);
+  updateMist(mist,origin,new THREE.Vector3(-0.88,-0.52,0.28).normalize(),(t*0.55)%1,0.85);
+  mist.material.opacity=0.5*spray1;
+ } else mist.visible=false;
+ const sprayNest=(t>=S[4]&&t<S[5])?sstep((t-S[4])/0.4)*(1-sstep((t-S[5]+0.4)/0.4)):0;
+ if(sprayNest>0.02){mistNest.visible=true;
+  updateMist(mistNest,new THREE.Vector3(26.2,2.6,1.6),new THREE.Vector3(0.9,-0.42,-0.25).normalize(),(t*0.55)%1,1.15);
+  mistNest.material.opacity=0.45*sprayNest;
+ } else mistNest.visible=false;
+ // semut jalur: kecepatan berubah halus (kaget semprot -> pelan -> normal)
+ const panic=1+0.9*spray1;
+ const trailSpeed=0.052*panic*(si>=10?slowDown:1);
+ for(const a of trailAnts){
+  let u=(a.off + t*trailSpeed*a.sp*a.dir)%1; if(u<0)u+=1;
+  trail.getPointAt(u,tmpP); trail.getTangentAt(u,tmpT);
+  tmpN.set(-tmpT.z,0,tmpT.x);
+  // saat umpan ada, sebagian semut membelok mendekati umpan (halus)
+  const nearBait=baitIn*Math.exp(-Math.pow((u-0.62)*6,2));
+  a.g.position.copy(tmpP).addScaledVector(tmpN,a.lane*(1-nearBait*0.6));
+  a.g.position.y=0.02;
+  if(nearBait>0.25&&a.dir>0){ // hadap umpan
+   const toBait=Math.atan2(-(1.62-a.g.position.z),(0.55-a.g.position.x));
+   const head=Math.atan2(-tmpT.z*a.dir,tmpT.x*a.dir);
+   let d=toBait-head; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
+   a.g.rotation.y=-(head+d*nearBait*0.75);
+  } else a.g.rotation.y=-Math.atan2(tmpT.z*a.dir,tmpT.x*a.dir);
+  const dist=t*trailSpeed*a.sp*trailLen;
+  gait(a,dist,clamp(panic,0,1.6),t);
+  a.load.visible = baitIn>0.6 && a.dir<0 && (a.off*30)%3<1; // pulang bawa umpan
+  if(a.load.visible)a.load.material=M.bait;
+ }
+ // ratu: utama di tengah; kalimat 6 dua ratu pindah ke sarang baru; kalimat 11 melambat
+ const scatter=easeIO((t-S[5]-0.2)/1.6);
+ const qPos=[[0,0.35],[-1.35,1.5],[1.35,1.5]];
+ queens.forEach((q,i)=>{
+  const from=i===0?[0,-0.7]:[i===1?-1.1:-0, i===1?-0.2:0.4];
+  const start=i===0?[0,0.35]:[i===1?-1.15:1.15,0.3];
+  const x=lerp(start[0],qPos[i][0],i===0?0:scatter)+30;
+  const z=lerp(start[1],qPos[i][1],i===0?0:scatter);
+  const wander=si===10?slowDown:1;
+  q.g.position.set(x-30+Math.sin(t*0.35+i*2.1)*0.22*wander,0.03,
+    z+Math.cos(t*0.28+i*1.7)*0.16*wander);
+  q.g.rotation.y=Math.sin(t*0.35+i*2.1+1.2)*0.7;
+  gait(q,t*0.14*wander,0.35*wander,t);
+  q.abdomen.scale.set(1.45,0.95+Math.sin(t*1.8+i)*0.045,0.92); // perut ratu berdenyut bertelur
+ });
+ pileL.g.visible=pileR.g.visible=scatter>0.03;
+ if(scatter>0.03){const s=0.3+0.7*scatter;pileL.g.scale.setScalar(s);pileR.g.scale.setScalar(s);}
+ // telur utama muncul bertahap kalimat 3
+ const eggK=0.55+0.45*easeIO((t-S[2])/1.4); pileMain.g.scale.setScalar(eggK);
+ // semut sarang berputar; kaget kalimat 5; melambat kalimat 11
+ const nestPanic=1+1.1*sprayNest;
+ for(const a of nestAnts){
+  const ang=a.ph+t*a.sp*nestPanic*(si===10?slowDown:1);
+  const cx=a.cx*(1+0.35*scatter), cz=a.cz+0.5*scatter;
+  a.g.position.set(cx+Math.cos(ang)*a.r,0.02,cz+Math.sin(ang)*a.r*0.55);
+  const vx=-Math.sin(ang)*Math.sign(a.sp), vz=Math.cos(ang)*0.55*Math.sign(a.sp);
+  a.g.rotation.y=-Math.atan2(vz,vx);
+  gait(a,t*Math.abs(a.sp)*a.r*nestPanic,clamp(nestPanic,0,1.7)*(si===10?slowDown:1),t);
+  a.load.visible = si>=9 && (a.ph*10)%3<1;
+ }
+ // subtitle kata per kata
+ let word='';
+ for(const w of T.words){if(t>=w.s&&t<w.e+0.06){word=w.w;break;}}
+ subEl.textContent=word?word.toUpperCase():'';
+ // chip waktu
+ let chip='';
+ for(const c2 of T.chips) if(t>=c2.s&&t<c2.e) chip=c2.text;
+ chipEl.style.display=chip?'block':'none'; chipEl.textContent=chip;
+ renderer.render(scene,camera);
+ placeLabels(t);
+};
+window.siap=true;
+window.setTime(0);
+</script></body></html>

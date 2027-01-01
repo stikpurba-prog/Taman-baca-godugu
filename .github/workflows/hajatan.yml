@@ -1,4 +1,4 @@
-name: Render Semut Dapur InfoEkspress v1
+name: Render Semut Dapur InfoEkspress v2
 on:
   push:
     branches: [hajatan-mangga]
@@ -21,12 +21,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
           cd infoekspress-semut
-          python render_semut_dapur.py sheet
-          python render_semut_dapur.py chunk ${{ matrix.chunk }} 6
+          python render_semut_dapur_v2.py sheet
+          python render_semut_dapur_v2.py chunk ${{ matrix.chunk }} 6
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: semut-dapur-chunk-${{ matrix.chunk }}
+          name: semut-dapur-v2-chunk-${{ matrix.chunk }}
           path: |
-            infoekspress-semut/semut-dapur-chunk${{ matrix.chunk }}.mp4
-            infoekspress-semut/sheet-semut-dapur-v1-cek.jpg
+            infoekspress-semut/semut-dapur-v2-chunk${{ matrix.chunk }}.mp4
+            infoekspress-semut/sheet-semut-dapur-v2-cek.jpg
