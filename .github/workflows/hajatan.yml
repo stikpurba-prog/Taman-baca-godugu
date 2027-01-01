@@ -1,4 +1,4 @@
-name: Render Uji Semut 5 Detik v4 semut lain bergerak leluasa
+name: Render Ratu Kerajaan Semut v1 tujuh bagian
 on:
   push:
     branches: [hajatan-mangga]
@@ -6,7 +6,11 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,13 +19,13 @@ jobs:
       - run: pip install pillow
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
-          cd uji-semut
-          python render_uji_semut.py sheet
-          python render_uji_semut.py render
+          cd ratu-semut
+          python render_ratu.py sheet
+          python render_ratu.py bagian ${{ matrix.bagian }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-semut-5detik-v4
+          name: ratu-bagian-${{ matrix.bagian }}
           path: |
-            uji-semut/uji-semut-5detik-v4.mp4
-            uji-semut/sheet-uji-semut-v4-cek.jpg
+            ratu-semut/ratu-bagian-${{ matrix.bagian }}.mp4
+            ratu-semut/sheet-ratu-cek.jpg
