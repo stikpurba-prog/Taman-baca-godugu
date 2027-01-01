@@ -1,4 +1,4 @@
-name: Render Uji Style Baru Ratu Koloni
+name: Render Full Style Baru Ratu Koloni
 on:
   push:
     branches: [hajatan-mangga]
@@ -6,23 +6,23 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [1,2,3,4,5,6,7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install pillow imageio-ffmpeg
-      - run: echo "FFMPEG=$(python -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')" >> $GITHUB_ENV && ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+      - run: echo "FFMPEG=$(python -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')" >> $GITHUB_ENV
       - run: |
           cd style-baru
-          python render_style_baru_ratu_v2.py sheet
-          python render_style_baru_ratu_v2.py render
+          python render_ratu_style_baru_full.py render ${{ matrix.bagian }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-style-baru-ratu-koloni-v2
-          path: |
-            style-baru/uji-style-baru-ratu-koloni-5detik-v2.mp4
-            style-baru/sheet-style-baru-ratu-v2-cek.jpg
-            style-baru/zoom-wajah-ratu-v2.jpg
+          name: full-bagian-${{ matrix.bagian }}
+          path: style-baru/full-bagian-${{ matrix.bagian }}.mp4
