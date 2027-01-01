@@ -11,7 +11,7 @@ DUR = TIMING["dur"]
 def halaman():
     html = (ROOT / "scene.html").read_text(encoding="utf-8")
     three = "./three.module.js" if (ROOT / "three.module.js").exists() else \
-        "../infoekspress-semut/three.module.js"
+        "../hajatan/three.module.js"
     return html.replace("__THREE__", three).replace("__TIMING__", json.dumps(TIMING))
 
 def main():
