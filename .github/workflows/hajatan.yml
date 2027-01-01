@@ -1,4 +1,4 @@
-name: Render Semut Dapur InfoEkspress v3
+name: Render Kecoak Dapur InfoEkspress v1
 on:
   push:
     branches: [hajatan-mangga]
@@ -20,13 +20,13 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
-          cd infoekspress-semut
-          python render_semut_dapur_v3.py sheet
-          python render_semut_dapur_v3.py chunk ${{ matrix.chunk }} 6
+          cd ide-kecoak
+          python render_kecoak.py sheet
+          python render_kecoak.py chunk ${{ matrix.chunk }} 6
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: semut-dapur-v3-chunk-${{ matrix.chunk }}
+          name: kecoak-dapur-chunk-${{ matrix.chunk }}
           path: |
-            infoekspress-semut/semut-dapur-v3-chunk${{ matrix.chunk }}.mp4
-            infoekspress-semut/sheet-semut-dapur-v3-cek.jpg
+            ide-kecoak/kecoak-dapur-chunk${{ matrix.chunk }}.mp4
+            ide-kecoak/sheet-cek-v1.jpg
