@@ -1,4 +1,4 @@
-name: Render Ratu Kerajaan Semut v4 tujuh bagian
+name: Render Uji Style Baru Ratu Koloni
 on:
   push:
     branches: [hajatan-mangga]
@@ -6,11 +6,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        bagian: [1, 2, 3, 4, 5, 6, 7]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,13 +15,13 @@ jobs:
       - run: pip install pillow
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: |
-          cd ratu-semut
-          python render_ratu_v4.py sheet
-          python render_ratu_v4.py bagian ${{ matrix.bagian }}
+          cd style-baru
+          python render_style_baru_ratu.py sheet
+          python render_style_baru_ratu.py render
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ratu-v4-bagian-${{ matrix.bagian }}
+          name: uji-style-baru-ratu-koloni-v1
           path: |
-            ratu-semut/ratu-v4-bagian-${{ matrix.bagian }}.mp4
-            ratu-semut/sheet-ratu-v4-cek.jpg
+            style-baru/uji-style-baru-ratu-koloni-5detik-v1.mp4
+            style-baru/sheet-style-baru-ratu-cek.jpg
