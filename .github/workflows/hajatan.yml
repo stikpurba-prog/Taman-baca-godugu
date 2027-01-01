@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow
-      - run: ffmpeg -version | head -1 && ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+      - run: pip install pillow imageio-ffmpeg
+      - run: echo "FFMPEG=$(python -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')" >> $GITHUB_ENV && ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
       - run: |
           cd style-baru
           python render_style_baru_ratu.py sheet

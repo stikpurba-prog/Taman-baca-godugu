@@ -370,7 +370,7 @@ def main():
     buat_musik(os.path.join(here,"musik-ratu-baru.wav"))
     vo=os.path.join(here,"vo-ratu-baru.wav")
     out=os.path.join(here,"uji-style-baru-ratu-koloni-5detik-v1.mp4")
-    cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
+    cmd=[os.environ.get("FFMPEG","ffmpeg"),"-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
          "-r",str(FPS),"-i","-",
          "-i",vo,"-i",os.path.join(here,"musik-ratu-baru.wav"),
          "-filter_complex",
