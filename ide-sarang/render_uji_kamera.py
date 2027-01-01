@@ -19,8 +19,21 @@ with sync_playwright() as pw:
     page = br.new_page(viewport={'width': 540, 'height': 960})
     page.set_default_timeout(600000)
     page.on('pageerror', lambda e: print('pageerror:', e, flush=True))
+    page.on('console', lambda m: print('console:', m.type, m.text[:200], flush=True))
+    page.on('requestfailed', lambda q: print('requestfailed:', q.url, q.failure, flush=True))
     page.goto((ROOT / 'render-scene-sarang-uji-kamera-v1.html').as_uri())
-    page.wait_for_function('window.siap===true', timeout=600000)
+    import time as _t
+    for _i in range(60):
+        try:
+            st = page.evaluate("() => [window.siap===true, window.tahap||'belum']")
+        except Exception as e:
+            st = ['eval-gagal', str(e)[:160]]
+        print('tunggu siap', _i, st, flush=True)
+        if st[0]:
+            break
+        _t.sleep(5)
+    else:
+        raise SystemExit('halaman tidak siap')
     for f in range(f0, f1):
         page.evaluate(f'window.setTime({f / FPS:.4f})')
         page.screenshot(path=str(outdir / f'f{f:05d}.jpg'), type='jpeg', quality=90)
