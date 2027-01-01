@@ -292,7 +292,7 @@ function addFluff(g,count=0,avoid=true){
  // helai serat kasar menjuntai keluar + rumbai panjang di ujung bawah
  const pts=[];const cols=[];
  const cA=new THREE.Color(0xd9cbae),cB=new THREE.Color(0xa89474),cC=new THREE.Color(0x77644a);
- for(let i=0;i<90000;i++){
+ for(let i=0;i<26000;i++){
   const{p,n,t}=randSurf();
   if(avoid&&p.z>.35&&(p.distanceTo(SPOUT)<.72||p.distanceTo(POCKET)<.70))continue;
   const tan=v3(rnd()-.5,rnd()-.5,rnd()-.5).cross(n).normalize();
@@ -325,7 +325,7 @@ function clumps(g,center,spread,n,scale=1){
  m.castShadow=m.receiveShadow=true;g.add(m);
  // serat lepas di permukaan gumpalan
  const pts=[];
- for(let i=0;i<2200;i++){const a=rnd()*6.283,b=Math.acos(2*rnd()-1);
+ for(let i=0;i<650;i++){const a=rnd()*6.283,b=Math.acos(2*rnd()-1);
   const px=center.x+Math.sin(b)*Math.cos(a)*spread.x*.5*scale;
   const py=center.y+Math.cos(b)*spread.y*.5*scale;
   const pz=center.z+Math.sin(b)*Math.sin(a)*spread.z*.5*scale;
@@ -376,7 +376,7 @@ function makeSarang(spoutOpen=1){
   clumps(g,v3(sx+.04,1.95,-.08),v3(.62,1.25,.55),1,1.0);
   clumps(g,v3(sx,2.55,-.15),v3(.55,.75,.5),1,1.0);
   // helai kusut menjuntai dari tali
-  const pts=[];for(let i=0;i<7000;i++){const u=rnd();
+  const pts=[];for(let i=0;i<2000;i++){const u=rnd();
    const bx=sx+(rnd()-.5)*.3,by=1.35+u*1.45,bz=-.05-u*.12+(rnd()-.5)*.24;
    pts.push(bx,by,bz,bx+(rnd()-.5)*.22,by-.08-rnd()*.2,bz+(rnd()-.5)*.18);}
   const lg=new THREE.BufferGeometry();
@@ -719,14 +719,26 @@ const treeBarkTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#6b4a2e';g.fillRect(0
   g.beginPath();g.ellipse(rnd()*w,rnd()*h,4+rnd()*16,8+rnd()*26,rnd()*.5,0,6.3);g.fill();}},2,3);
 const treeBarkMat=new THREE.MeshStandardMaterial({map:treeBarkTex,bumpMap:treeBarkTex,bumpScale:.9,roughness:.96});
 const treeBarkDark=new THREE.MeshStandardMaterial({map:treeBarkTex,color:0xa8845f,roughness:.96});
+const leafQueue=[];
 function leaf(parent,x,y,z,s,rot){
+ leafQueue.push({parent,x:Math.max(-3.02,Math.min(2.82,x)),y,z,s,
+  color:[0x5d8a3d,0x6d9b44,0x4d7d33,0x7fae52][Math.floor(rnd()*4)],
+  rx:(rnd()-.5)*1.5,ry:rot,rz:(rnd()-.5)*1.7});}
+function buildLeaves(){
  const sh=new THREE.Shape();sh.moveTo(0,0);
  sh.bezierCurveTo(.30,.16,.42,.55,0,.98);sh.bezierCurveTo(-.42,.55,-.30,.16,0,0);
- const m=new THREE.Mesh(new THREE.ShapeGeometry(sh,10),
-  new THREE.MeshStandardMaterial({color:[0x5d8a3d,0x6d9b44,0x4d7d33,0x7fae52][Math.floor(rnd()*4)],
-  roughness:.88,side:THREE.DoubleSide}));
- m.position.set(Math.max(-3.02,Math.min(2.82,x)),y,z);m.scale.setScalar(s);m.rotation.set((rnd()-.5)*1.5,rot,(rnd()-.5)*1.7);
- m.castShadow=true;parent.add(m);return m;}
+ const geo=new THREE.ShapeGeometry(sh,10);
+ const mat=new THREE.MeshStandardMaterial({roughness:.88,side:THREE.DoubleSide});
+ const byParent=new Map();
+ for(const L of leafQueue){if(!byParent.has(L.parent))byParent.set(L.parent,[]);byParent.get(L.parent).push(L);}
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();
+ for(const[parent,list]of byParent){
+  const im=new THREE.InstancedMesh(geo,mat,list.length);
+  list.forEach((L,i)=>{e.set(L.rx,L.ry,L.rz);q.setFromEuler(e);
+   m4.compose(v3(L.x,L.y,L.z),q,v3(L.s,L.s,L.s));im.setMatrixAt(i,m4);
+   im.setColorAt(i,col.setHex(L.color));});
+  im.castShadow=true;parent.add(im);}
+ leafQueue.length=0;}
 function pohonUtuh(){
  const g=new THREE.Group();scene.add(g);
  const sky=new THREE.Mesh(new THREE.PlaneGeometry(120,120),
@@ -801,6 +813,7 @@ function pohonUtuh(){
  // daun di ranting sarang: hanya ujung kiri/kanan belakang, area sarang bersih
  for(let i=0;i<11;i++)leaf(g,-2.15+rnd()*.85,3.35+rnd()*.5,-1.25+rnd()*.55,.48+rnd()*.36,rnd()*6.3);
  for(let i=0;i<9;i++)leaf(g,2.05+rnd()*.8,3.5+rnd()*.5,-1.25+rnd()*.55,.48+rnd()*.36,rnd()*6.3);
+ buildLeaves();
  return g;}
 
 // ---------- penampang sarang v9 (shot 3,4,10): kulit belakang profil v9, tepi potongan, ruang dalam ----------
@@ -1016,6 +1029,5 @@ window.setTime=function(t){
  renderer.render(scene,camera);
 };
 window.durasi=TOTAL;window.__renderer=renderer;window.__scene=scene;
-window.setTime(0);
 window.siap=true;
 </script></body></html>
