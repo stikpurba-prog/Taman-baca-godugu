@@ -16,12 +16,13 @@ jobs:
       - run: echo "FFMPEG=$(python -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())')" >> $GITHUB_ENV && ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
       - run: |
           cd style-baru
-          python render_style_baru_ratu.py sheet
-          python render_style_baru_ratu.py render
+          python render_style_baru_ratu_v2.py sheet
+          python render_style_baru_ratu_v2.py render
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-style-baru-ratu-koloni-v1
+          name: uji-style-baru-ratu-koloni-v2
           path: |
-            style-baru/uji-style-baru-ratu-koloni-5detik-v1.mp4
-            style-baru/sheet-style-baru-ratu-cek.jpg
+            style-baru/uji-style-baru-ratu-koloni-5detik-v2.mp4
+            style-baru/sheet-style-baru-ratu-v2-cek.jpg
+            style-baru/zoom-wajah-ratu-v2.jpg
