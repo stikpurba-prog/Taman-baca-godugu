@@ -1,4 +1,4 @@
-name: Render Uji Semut 5 Detik v3 detail semuanya
+name: Render Uji Semut 5 Detik v4 semut lain bergerak leluasa
 on:
   push:
     branches: [hajatan-mangga]
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: uji-semut-5detik-v3
+          name: uji-semut-5detik-v4
           path: |
-            uji-semut/uji-semut-5detik-v3.mp4
-            uji-semut/sheet-uji-semut-v3-cek.jpg
+            uji-semut/uji-semut-5detik-v4.mp4
+            uji-semut/sheet-uji-semut-v4-cek.jpg

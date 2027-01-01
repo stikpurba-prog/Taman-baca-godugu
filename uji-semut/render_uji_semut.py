@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uji 5 detik v3 detail semuanya Shorts fakta semut, aset kode sendiri (bukan salinan channel referensi).
+"""Uji 5 detik v4 semut lain bergerak leluasa Shorts fakta semut, aset kode sendiri (bukan salinan channel referensi).
 Vertikal 720x1280, 25fps, 5.00 dtk. Satu ilustrasi penampang sarang, kamera geser-zoom."""
 import math, random, subprocess, sys, os, wave, struct
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -432,7 +432,7 @@ def _daun_detail(d,cx,cy,s,arah=1,sudut=-0.35,tidur=0.0):
         d.ellipse([px-r,py-r,px+r,py+r],fill=(58,138,50,130))
     return T(-78,8)
 
-def gambar_semut(d,cx,cy,skala,arah=1,langkah=0.0,tidur=0.0,bawa=False,ratu=False):
+def gambar_semut(d,cx,cy,skala,arah=1,langkah=0.0,tidur=0.0,bawa=False,ratu=False,biji=False):
     """cy = garis kaki menapak. Badan duluan, kaki/antena menyusul (fase tertinggal).
     v3: perut beruas gelap bergradasi, petiole, dada memanjang, kepala berahang,
     mata majemuk berbinar, antena bersendi berbulu, kaki 3 ruas berbulu."""
@@ -534,7 +534,8 @@ def gambar_semut(d,cx,cy,skala,arah=1,langkah=0.0,tidur=0.0,bawa=False,ratu=Fals
         d.line([(bx,byy),(sx,sy)],fill=gel,width=max(2,int(6*s)),joint="curve")
         d.ellipse([sx-5*s,sy-5*s,sx+5*s,sy+5*s],fill=gel)
         # flagel beruas melengkung dari siku
-        arah_f=lerp(-0.5,0.55,lipat)  # tegak -> rebah ke depan
+        # antena hidup: bergoyang mengikuti langkah (tertinggal dari badan), rebah saat tidur
+        arah_f=lerp(-0.5,0.55,lipat)+math.sin(langkah*1.35+sgn*1.7)*0.14*(1-tidur)
         px,py=sx,sy
         for i in range(6):
             ang=arah_f+i*0.16*(1-lipat*0.4)
@@ -574,6 +575,14 @@ def gambar_semut(d,cx,cy,skala,arah=1,langkah=0.0,tidur=0.0,bawa=False,ratu=Fals
         d.line([rahang,(hx+arah*84*s,hy-38*s),(lx-arah*58*s,ly+30*s)],fill=(76,120,48),width=max(3,int(7*s)),joint="curve")
         d.line([rahang,(hx+arah*84*s,hy-38*s)],fill=(132,188,90),width=max(2,int(3*s)),joint="curve")
         _daun_detail(d,lx,ly,s,arah=arah,sudut=-0.32)
+    if biji:
+        # biji besar di atas kepala, tergenggam rahang
+        bx,byy=hx+arah*58*s,hy-86*s
+        d.line([(hx+arah*62*s,hy+20*s),(hx+arah*80*s,hy-30*s),(bx,byy+34*s)],
+               fill=(150,110,58),width=max(3,int(6*s)),joint="curve")
+        _grad_ellipse(d,[bx-46*s,byy-34*s,bx+46*s,byy+34*s],(226,192,104),(248,228,168),(168,128,66))
+        d.arc([bx-34*s,byy-26*s,bx+34*s,byy+26*s],start=200,end=340,fill=(160,122,62),width=max(2,int(4*s)))
+        d.line([(bx-30*s,byy+4*s),(bx+30*s,byy-4*s)],fill=(255,246,214),width=max(2,int(4*s)))
     return hx,hy
 
 
@@ -584,6 +593,111 @@ def font(sz): return ImageFont.truetype(FONT,sz)
 def teks_tengah(d,y,txt,sz,fill=(255,255,255),outline=(30,18,10),ow=6):
     f=font(sz); bb=d.textbbox((0,0),txt,font=f); w=bb[2]-bb[0]
     d.text(((W-w)/2-bb[0],y),txt,font=f,fill=fill,stroke_width=ow,stroke_fill=outline)
+
+# ---------- v4: semut lain bergerak leluasa menyusuri lorong ----------
+def _kurva(p0,p1,p2,n=40):
+    return [((1-i/n)**2*p0[0]+2*(1-i/n)*(i/n)*p1[0]+(i/n)**2*p2[0],
+             (1-i/n)**2*p0[1]+2*(1-i/n)*(i/n)*p1[1]+(i/n)**2*p2[1]) for i in range(n+1)]
+
+def _rute(*bagian):
+    pts=[]
+    for b in bagian:
+        pts+=b[1:] if pts else b
+    seg=[0.0]
+    for i in range(1,len(pts)):
+        seg.append(seg[-1]+math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))
+    return pts,seg
+
+# rute mengikuti lorong & cabang yang sama dengan ukiran dunia (tidak menembus tanah)
+RUTE={
+ "pintu":   _rute(_kurva((800,372),(735,620),(800,1015)),[(800,1090)]),
+ "kiriatas":_rute([(215,868),(330,868)],_kurva((330,760),(500,960),(790,1090)),[(800,1210)]),
+ "kananatas":_rute([(1395,838),(1250,838)],_kurva((1250,720),(1090,950),(905,1090)),[(850,1210)]),
+ "telur":   _rute([(215,1808),(360,1808)],_kurva((360,1680),(545,1430),(715,1285)),[(730,1245)]),
+ "ratu":    _rute([(1425,1788),(1240,1788)],_kurva((1240,1650),(1060,1425),(900,1285)),[(878,1245)]),
+ "gudang":  _rute([(560,2195),(800,2195)],_kurva((800,2050),(790,1620),(800,1465))),
+ "atas":    _rute([(230,868),(330,868)],_kurva((330,760),(620,600),(880,760)),
+                  _kurva((880,760),(1080,700),(1250,720)),[(1370,838)]),
+ "kanan":   _rute([(1370,838),(1250,838)],_kurva((1250,720),(1420,980),(1300,1240))),
+ "kiri":    _rute([(230,1808),(360,1808)],_kurva((360,1680),(180,1420),(250,1180))),
+ "bawah":   _rute([(560,2195),(800,2195)],_kurva((800,2050),(1120,1900),(1240,1720)),[(1330,1788)]),
+ "jalan":   _rute([(55,1302),(1545,1302)]),
+ "ruangratu":_rute([(1035,1828),(1445,1828)]),
+ "ruangtelur":_rute([(150,1812),(575,1812)]),
+}
+# (rute, geser_awal, kecepatan dunia/dtk, skala, bawa_daun, bawa_biji, dinding, putar_balik)
+# kecepatan & arah beragam; sebagian berpapasan di rute sama, sebagian masuk-keluar ruang
+SEMUT_LAIN=[
+ ("pintu",    120, 205, 0.46, True,  False,  1, True),
+ ("pintu",    640, 165, 0.42, False, False, -1, True),
+ ("kiriatas",  60, 190, 0.46, False, True,   1, True),
+ ("kiriatas", 520, 150, 0.40, True,  False, -1, True),
+ ("kananatas", 90, 175, 0.44, True,  False,  1, True),
+ ("kananatas",560, 215, 0.40, False, False, -1, True),
+ ("telur",    140, 180, 0.44, False, False,  1, True),   # bawa telur di bawah
+ ("telur",    610, 145, 0.40, True,  False, -1, True),
+ ("ratu",     200, 160, 0.46, False, True,   1, True),
+ ("gudang",   260, 195, 0.48, False, True,   1, True),
+ ("gudang",   780, 155, 0.42, False, False, -1, True),
+ ("atas",     300, 230, 0.35, True,  False,  1, True),
+ ("atas",    1050, 185, 0.34, False, False, -1, True),
+ ("kanan",    180, 200, 0.34, False, True,   1, True),
+ ("kiri",     420, 170, 0.34, True,  False, -1, True),
+ ("bawah",    350, 190, 0.44, False, True,   1, True),
+ ("jalan",    150, 250, 0.58, True,  False,  1, False),  # lalu-lalang jalan utama
+ ("jalan",    900, 215, 0.54, False, True,   1, False),
+ ("jalan",   1250,-235, 0.56, False, False,  1, False),  # arah berlawanan: berpapasan
+ ("jalan",    480,-190, 0.50, True,  False,  1, False),
+ ("ruangtelur",120,120, 0.42, False, False,  1, True),
+]
+
+def _posisi_rute(rute,s):
+    pts,seg=rute; L=seg[-1]
+    s=max(0.0,min(L,s))
+    i=1
+    while i<len(seg)-1 and seg[i]<s: i+=1
+    f=(s-seg[i-1])/max(1e-6,seg[i]-seg[i-1])
+    x=lerp(pts[i-1][0],pts[i][0],f); y=lerp(pts[i-1][1],pts[i][1],f)
+    dx,dy=pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]
+    n=max(1e-6,math.hypot(dx,dy))
+    return x,y,dx/n,dy/n
+
+def gambar_semut_rute(img,P,k,t,spes):
+    nama,awal,kecepatan,skala,bawa,biji,dinding,balik=spes
+    pts,seg=RUTE[nama]; L=seg[-1]
+    jarak=awal+kecepatan*t
+    if balik:  # pergi-pulang: berbelok balik di ujung ruang/lorong
+        m=jarak%(2*L); s=m if m<=L else 2*L-m; arah_jalan=1 if m<=L else -1
+        if kecepatan<0: arah_jalan=-arah_jalan
+    else:      # lalu-lalang terus, keluar satu sisi masuk sisi lain
+        s=jarak%L; arah_jalan=1 if kecepatan>=0 else -1
+    x,y,dx,dy=_posisi_rute(RUTE[nama],s)
+    vx,vy=dx*arah_jalan,dy*arah_jalan          # arah kepala menuju
+    # kaki menapak sisi lantai/dinding: tegak lurus arah jalan, condong ke bawah;
+    # di lorong tegak, tetap di dinding pilihannya walau berbalik arah
+    px,py=-vy,vx                                # tegak lurus searah jarum jam
+    if py>0.25: fx,fy=px,py
+    elif py<-0.25: fx,fy=-px,-py
+    else:
+        fx,fy=(px,py) if px*dinding>=0 else (-px,-py)
+    # jalur (lane) bergeser ke sisi kaki supaya badan di dalam lorong, tidak menembus tanah
+    lane=0 if nama=="jalan" else (15 if nama in ("kanan","kiri","atas") else 28)
+    x+=fx*lane; y+=fy*lane
+    sudut=math.atan2(vy,vx)
+    # kaki di sisi searah jarum jam dari kepala -> sprite biasa; sebaliknya sprite cermin
+    searah_jam=(fx*vy-fy*vx)<0 or abs(fx*vy-fy*vx)<1e-6
+    # (cek: jalan ke kanan, kaki ke bawah -> fx,fy=0,1 ; fx*vy-fy*vx=-1)
+    arah=1 if searah_jam else -1
+    putar=math.degrees(sudut) if arah==1 else math.degrees(sudut)-180
+    # gambar di lapisan tembus pandang lalu putar mengelilingi titik kaki
+    lap=Image.new("RGBA",(620,520),(0,0,0,0)); ld=ImageDraw.Draw(lap,"RGBA")
+    langkah=abs(jarak)*0.055+awal*0.01
+    gambar_semut(ld,310,360,skala*k,arah=arah,langkah=langkah,bawa=bawa,biji=biji,
+                 ratu=(nama=="ruangratu"))
+    if abs(putar)>0.5:
+        lap=lap.rotate(-putar,center=(310,360),resample=Image.BICUBIC)
+    sx,sy=P(x,y)
+    img.paste(lap,(int(sx-310),int(sy-360)),lap)
 
 def frame(t):
     # --- kejadian pas kata ---
@@ -612,12 +726,14 @@ def frame(t):
     d=ImageDraw.Draw(img,"RGBA")
     k=W/lebar
     def P(x,y): return ((x-x0)*k,(y-y0)*k)
-    # semut latar digandakan di ruang lain
-    for i,(bx,by,sk,ar,ph) in enumerate([(330,905,0.42,1,0),(1250,875,0.42,-1,2),(1240,1825,0.5,1,4),(800,2210,0.55,-1,1)]):
-        xx=bx+math.sin(t*0.9+ph)*130*ar
-        px,py=P(xx,by); gambar_semut(d,px,py,sk*k,arah=ar,langkah=t*8+ph)
-    # ratu besar di ruang kanan bawah (sebagian terlihat)
-    px,py=P(1180,1825); gambar_semut(d,px,py,0.8*k,arah=-1,langkah=t*3,ratu=True)
+    # v4: semut-semut lain bergerak leluasa menyusuri lorong, cabang, dan ruang:
+    # naik-turun, berbelok, berpapasan, bawa daun/biji, masuk-keluar ruang
+    for spes in SEMUT_LAIN:
+        gambar_semut_rute(img,P,k,t,spes)
+    d=ImageDraw.Draw(img,"RGBA")
+    # ratu besar berjalan pelan bolak-balik di ruangnya, dirawat semut lain
+    gambar_semut_rute(img,P,k,t,("ruangratu",205,62,0.8,False,False,1,True))
+    d=ImageDraw.Draw(img,"RGBA")
     # jejak titik jalur semut utama
     for i in range(9):
         xx=430+i*42
@@ -680,11 +796,11 @@ def main():
             f=frame(t).resize((W//2,H//2))
             sheet.paste(f,((i%3)*(W//2),(i//3)*(H//2)))
             dd=ImageDraw.Draw(sheet); dd.text(((i%3)*(W//2)+12,(i//3)*(H//2)+10),f"{t:.1f}s",font=font(30),fill=(255,255,0),stroke_width=3,stroke_fill=(0,0,0))
-        sheet.save(os.path.join(here,"sheet-uji-semut-v3-cek.jpg"),quality=88)
+        sheet.save(os.path.join(here,"sheet-uji-semut-v4-cek.jpg"),quality=88)
         print("sheet ok"); return
     buat_musik(os.path.join(here,"musik-semut.wav"))
     vo=os.path.join(here,"vo-semut.wav")
-    out=os.path.join(here,"uji-semut-5detik-v3.mp4")
+    out=os.path.join(here,"uji-semut-5detik-v4.mp4")
     cmd=["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
          "-r",str(FPS),"-i","-",
          "-i",vo,"-i",os.path.join(here,"musik-semut.wav"),
