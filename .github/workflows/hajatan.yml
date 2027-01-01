@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: ffmpeg -version | head -1 && ls /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
       - run: |
           cd style-baru
           python render_style_baru_ratu.py sheet
