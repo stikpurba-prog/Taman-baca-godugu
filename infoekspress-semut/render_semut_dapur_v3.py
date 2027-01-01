@@ -6,7 +6,7 @@ import io, json, os, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 W, H, FPS = 720, 1280, 30
-TIMING = json.loads((ROOT / "timing-v2.json").read_text())
+TIMING = json.loads((ROOT / "timing-v3.json").read_text())
 DUR = TIMING["dur"]
 
 def halaman():

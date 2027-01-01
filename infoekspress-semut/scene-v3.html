@@ -70,6 +70,38 @@ const jarLabel=canvasTex(256,160,(g,w,h)=>{g.fillStyle='#fff7e0';g.fillRect(0,0,
  g.strokeStyle='#b45309';g.lineWidth=10;g.strokeRect(8,8,w-16,h-16);
  g.fillStyle='#92400e';g.font='900 72px Arial';g.textAlign='center';g.fillText('GULA',w/2,104);});
 
+const brodioBox=canvasTex(512,1024,(g,w,h)=>{
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#172554');gr.addColorStop(.55,'#1e40af');gr.addColorStop(1,'#172554');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.strokeStyle='rgba(147,197,253,.65)';g.lineWidth=4;g.beginPath();g.moveTo(70,150);g.lineTo(70,880);g.stroke();
+ g.fillStyle='#2563eb';g.beginPath();g.ellipse(392,86,92,52,0,0,7);g.fill();
+ g.fillStyle='#fff';g.font='italic 900 58px Arial';g.textAlign='center';g.fillText('Brodio',392,106);
+ g.textAlign='left';g.fillStyle='#fff';g.font='900 84px Arial';
+ g.fillText('Umpan',104,250);g.fillText('Gel',104,348);g.fillText('Kecoa',104,446);
+ g.font='700 40px Arial';g.fillStyle='#bfdbfe';
+ g.fillText('Kandungan',104,522);g.fillText('Imidakloprid: 2,5%',104,578);
+ g.font='700 38px Arial';g.fillText('Toksisitas rendah',104,640);
+ // ikon larangan serangga
+ g.strokeStyle='#dc2626';g.lineWidth=22;g.beginPath();g.arc(256,792,104,0,7);g.stroke();
+ g.fillStyle='#451a03';g.beginPath();g.ellipse(256,792,42,66,0.5,0,7);g.fill();
+ g.beginPath();g.arc(292,728,26,0,7);g.fill();
+ g.strokeStyle='#451a03';g.lineWidth=10;
+ for(const d of[-1,1])for(let i=0;i<3;i++){g.beginPath();g.moveTo(256+d*34,752+i*40);
+  g.lineTo(256+d*92,730+i*52);g.stroke();}
+ g.strokeStyle='#dc2626';g.lineWidth=22;g.beginPath();g.moveTo(182,718);g.lineTo(330,866);g.stroke();
+ g.fillStyle='#fff';g.font='900 44px Arial';g.textAlign='center';g.fillText('NETTO 10g',256,972);});
+const brodioSyringe=canvasTex(320,900,(g,w,h)=>{
+ const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#1e3a8a');gr.addColorStop(.5,'#2563eb');gr.addColorStop(1,'#172554');
+ g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='#fff';g.font='italic 900 64px Arial';g.textAlign='center';g.fillText('Brodio',w/2,96);
+ g.save();g.translate(196,760);g.rotate(-Math.PI/2);g.textAlign='left';
+ g.font='900 76px Arial';g.fillText('Umpan Gel Kecoa',0,26);g.restore();
+ g.save();g.translate(96,760);g.rotate(-Math.PI/2);g.textAlign='left';
+ g.font='700 40px Arial';g.fillStyle='#bfdbfe';g.fillText('Imidakloprid 2,5%',0,14);g.restore();
+ g.strokeStyle='#dc2626';g.lineWidth=14;g.beginPath();g.arc(160,792,58,0,7);g.stroke();
+ g.beginPath();g.moveTo(119,751);g.lineTo(201,833);g.stroke();
+ g.fillStyle='#451a03';g.beginPath();g.ellipse(160,792,24,38,0.5,0,7);g.fill();});
+
 const M={
  counter:new THREE.MeshPhysicalMaterial({map:granite,roughness:.32,metalness:.05,clearcoat:.85,clearcoatRoughness:.22}),
  tile:new THREE.MeshStandardMaterial({map:tiles,roughness:.35}),
@@ -167,6 +199,29 @@ box(0.16,0.5,0.2,M.red,0.28,2.32,0,bottle).rotation.z=0.5; // pelatuk
 const baitDrop=sph(0.30,M.bait,0.55,0.12,1.62,kitchen,1,0.42,1);
 baitDrop.visible=false;
 const baitBits=[]; for(let i=0;i<14;i++){const b=sph(0.07,M.bait,0,0,0,kitchen);b.visible=false;baitBits.push(b);}
+// produk Brodio: kotak biru berdiri di meja + syringe umpan gel (model kode)
+const brodioBlue=new THREE.MeshPhysicalMaterial({color:0x1e40af,roughness:.32,clearcoat:.75});
+const brodioDark=new THREE.MeshPhysicalMaterial({color:0x172554,roughness:.38,clearcoat:.6});
+const productBox=new THREE.Mesh(new THREE.BoxGeometry(1.08,2.65,0.56),
+ [brodioDark,brodioDark,brodioBlue,brodioDark,
+  new THREE.MeshPhysicalMaterial({map:brodioBox,roughness:.3,clearcoat:.8}),brodioDark]);
+productBox.castShadow=productBox.receiveShadow=true; productBox.visible=false; kitchen.add(productBox);
+const syringe=new THREE.Group(); syringe.visible=false; kitchen.add(syringe);
+const syrWhite=new THREE.MeshPhysicalMaterial({color:0xf8fafc,roughness:.25,clearcoat:.7});
+const nozzleTip=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.62,20),syrWhite);
+nozzleTip.rotation.x=Math.PI; nozzleTip.position.y=0.31; syringe.add(nozzleTip);
+cyl(0.13,0.16,0.22,syrWhite,0,0.72,0,syringe);
+const barrel=cyl(0.215,0.215,1.45,brodioBlue,0,1.55,0,syringe,32);
+const syrLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.36,1.34),
+ new THREE.MeshPhysicalMaterial({map:brodioSyringe,roughness:.3,clearcoat:.8}));
+syrLabel.position.set(0,1.55,0.218); syringe.add(syrLabel);
+cyl(0.34,0.34,0.07,syrWhite,0,2.31,0,syringe,32);            // flange jari
+const plunger=new THREE.Group(); syringe.add(plunger);
+cyl(0.085,0.085,0.95,syrWhite,0,2.78,0,plunger);
+cyl(0.27,0.27,0.08,syrWhite,0,3.28,0,plunger,32);            // tombol tekan
+syringe.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+// untaian gel dari ujung syringe ke tetesan
+const gelStrand=cyl(0.016,0.026,1,M.bait,0.55,0.3,1.62,kitchen,12); gelStrand.visible=false;
 
 // kabut semprotan (partikel analitik)
 function makeMist(n,color,size){const g=new THREE.BufferGeometry();
@@ -321,10 +376,11 @@ const CAM=[
  [[27.8,3.0,8.0],[30.4,2.8,7.4],[29.4,1.0,-0.8],[30.2,1.0,-0.6]],
  [[30,3.9,10.6],[30,4.2,11.6],[30,0.95,0.0],[30,0.95,0.2]],
  [[2.2,3.1,7.6],[1.4,2.6,6.2],[0.2,0.6,-0.2],[0.1,0.4,0.8]],
- [[3.0,2.9,6.6],[2.0,2.3,5.2],[0.6,0.3,1.4],[0.55,0.25,1.55]],
+ [[3.1,3.0,7.4],[2.6,2.6,6.4],[1.0,0.9,1.0],[0.95,0.85,1.05]],
+ [[2.4,2.3,5.6],[2.0,2.0,4.9],[0.75,0.7,1.4],[0.68,0.62,1.5]],
  [[2.0,2.3,5.2],[-2.8,2.7,5.0],[0.55,0.25,1.55],[-3.2,0.2,-1.5]],
- [[30,3.1,8.2],[30,2.7,7.0],[30,1.15,-0.7],[30,1.15,-0.7]],
- [[30,3.0,7.8],[30,3.9,9.8],[30,1.0,-0.5],[30,0.95,-0.3]],
+ [[30,3.1,8.2],[30,3.9,9.8],[30,1.15,-0.7],[30,0.95,-0.3]],
+ [[2.7,2.9,7.6],[2.3,2.6,6.6],[1.0,1.05,0.8],[1.0,1.05,0.8]],
 ];
 function shotAt(t){for(let i=0;i<T.shots.length;i++)if(t<T.shots[i].e)return i;return T.shots.length-1;}
 
@@ -382,7 +438,7 @@ const S=T.shots.map(x=>x.s);
 const spray1At=tt=>tt<S[1]?sstep((tt-S[0]-0.15)/0.5)*(1-sstep((tt-S[1]+0.55)/0.5)):0;
 const sprayNestAt=tt=>(tt>=S[4]&&tt<S[5])?sstep((tt-S[4])/0.4)*(1-sstep((tt-S[5]+0.4)/0.4)):0;
 const slowAt=tt=>1-0.92*easeIO((tt-S[10]-0.8)/2.2);
-const baitAt=tt=>easeIO((tt-S[7]-0.55)/0.55);
+const baitAt=tt=>easeIO((tt-S[8]-0.35)/0.65);
 const scatterAt=tt=>easeIO((tt-S[5]-0.2)/1.6);
 function makeIntegral(fn){const step=0.005,n=Math.ceil((T.dur+1)/step),tab=new Float64Array(n+1);
  for(let i=1;i<=n;i++)tab[i]=tab[i-1]+(fn((i-1)*step)+fn(i*step))*0.5*step;
@@ -447,6 +503,29 @@ window.setTime=function(t){
   baitDrop.position.y=lerp(2.6,0.12,drop);
   const sq=1+Math.sin(clamp(baitIn,0,1)*Math.PI)*0.25*(baitIn<1?1:0);
   baitDrop.scale.set(sq,0.42/Math.sqrt(sq),sq);}
+ // produk Brodio: masuk kalimat 8, meneteskan kalimat 9, hero kalimat 12
+ const prodIn=easeIO((t-S[7])/0.85);
+ const hero=t>=S[11];
+ productBox.visible=prodIn>0.01;
+ syringe.visible=prodIn>0.01;
+ if(productBox.visible){
+  if(hero){productBox.position.set(1.55,1.325,0.15);productBox.rotation.y=-0.08;}
+  else{productBox.position.set(lerp(3.4,1.5,prodIn),1.325,0.05);productBox.rotation.y=lerp(-0.35,-0.08,prodIn);}
+ }
+ if(syringe.visible){
+  if(hero){syringe.position.set(0.6,0.02,0.72);syringe.rotation.set(0.06,0.1,-0.16);plunger.position.y=-0.34;}
+  else{
+   const press=easeIO((t-S[8]-0.25)/0.8);       // plunger ditekan pas "teteskan"
+   const lift=easeIO((t-S[9]+0.15)/0.7);        // syringe diangkat sesudah menetes
+   syringe.position.set(lerp(1.75,0.55,prodIn),lerp(2.3,0.34,prodIn)+lift*1.5,lerp(0.7,1.62,prodIn));
+   syringe.rotation.set(0.1,0.08,lerp(-0.15,-0.5,prodIn)*(1-lift*0.5));
+   plunger.position.y=-0.34*press;
+   const strand=press*(1-lift);
+   gelStrand.visible=strand>0.05&&baitIn>0.02;
+   if(gelStrand.visible){gelStrand.scale.y=0.26*strand;gelStrand.position.y=0.14+0.13*strand;}
+  }
+  if(hero)gelStrand.visible=false;
+ }
  // kabut semprotan dapur (kalimat 1) & sarang (kalimat 5)
  if(spray1>0.02){mist.visible=true;
   const origin=new THREE.Vector3(1.32,2.58,-0.9);
