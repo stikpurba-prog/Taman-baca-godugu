@@ -1,5 +1,8 @@
 name: Render Sarang Uji Kamera v1
 on:
+  push:
+    branches: [hajatan-mangga]
+    paths: ['ide-sarang/**', '.github/workflows/sarang-uji-kamera.yml']
   workflow_dispatch:
 jobs:
   render:
