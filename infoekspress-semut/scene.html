@@ -60,7 +60,7 @@ const bottleLabel=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#f4c542';g.fillRect(0
  g.fillText('SEMPROT',w/2,44);g.fillStyle='#7f1d1d';g.font='900 34px Arial';g.fillText('ANTI',w/2,126);
  g.font='900 27px Arial';g.fillText('SEMUT',w/2,172);g.fillStyle='#14532d';g.fillRect(0,206,w,50);});
 
-bottleLabel.offset.x=-0.14;
+bottleLabel.offset.x=-0.045;
 const M={
  counter:new THREE.MeshPhysicalMaterial({map:granite,roughness:.32,metalness:.05,clearcoat:.85,clearcoatRoughness:.22}),
  tile:new THREE.MeshStandardMaterial({map:tiles,roughness:.35}),
@@ -155,7 +155,7 @@ function eggPile(cx,cz,n,spread){const g=new THREE.Group();g.position.set(cx,0,c
   const e=sph(0.11,M.egg,Math.cos(a)*r,0.1+ (1-r/spread)*0.34*rnd(),Math.sin(a)*r*0.62,g,1.25,0.8,0.9);
   e.rotation.y=rnd()*3;eggs.push(e);} return {g,eggs};}
 const pileMain=eggPile(0,-0.9,80,1.75);
-const pileL=eggPile(-3.2,0.7,48,1.15), pileR=eggPile(3.2,0.7,48,1.15);
+const pileL=eggPile(-2.05,0.7,48,1.0), pileR=eggPile(2.05,0.7,48,1.0);
 pileL.g.visible=pileR.g.visible=false;
 // larva putih melengkung
 for(let i=0;i<16;i++){const a=rnd()*6.28,r=rnd()*1.7;
@@ -253,7 +253,7 @@ const CAM=[
  [[30,4.4,9.2],[30,3.8,8.0],[30,0.4,-0.4],[30,0.4,-0.4]],               //4 tiga ratu
  [[27.4,3.6,8.8],[30.6,3.3,8.0],[29.4,0.6,-0.8],[30.2,0.5,-0.6]],       //5 terancam
  [[30,4.6,9.6],[30,5.2,11.2],[30,0.3,0],[30,0.3,0.2]],                  //6 berpencar
- [[3.2,3.3,7.4],[2.2,2.7,6.0],[0.7,0.6,-0.2],[0.4,0.35,0.7]],            //7 biarkan lewat
+ [[2.4,3.5,8.4],[1.6,2.9,6.8],[0.3,0.6,-0.2],[0.2,0.35,0.7]],            //7 biarkan lewat
  [[3.4,3.2,7.2],[2.2,2.5,5.6],[0.6,0.25,1.4],[0.55,0.2,1.55]],          //8 umpan ditaruh
  [[2.2,2.5,5.6],[-3.0,3.0,5.4],[0.55,0.2,1.55],[-3.2,0.2,-1.5]],        //9 bawa pulang ikuti
  [[30,3.9,8.8],[30,3.2,7.4],[30,0.5,-0.7],[30,0.5,-0.7]],               //10 disuapkan
@@ -363,7 +363,7 @@ window.setTime=function(t){
  }
  // ratu: utama di tengah; kalimat 6 dua ratu pindah ke sarang baru; kalimat 11 melambat
  const scatter=easeIO((t-S[5]-0.2)/1.6);
- const qPos=[[0,0.35],[-3.2,1.55],[3.2,1.55]];
+ const qPos=[[0,0.35],[-2.05,1.5],[2.05,1.5]];
  queens.forEach((q,i)=>{
   const from=i===0?[0,-0.7]:[i===1?-1.1:-0, i===1?-0.2:0.4];
   const start=i===0?[0,0.35]:[i===1?-1.15:1.15,0.3];
