@@ -17,9 +17,10 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--allow-file-access-from-files',
         '--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     page = br.new_page(viewport={'width': 540, 'height': 960})
+    page.set_default_timeout(600000)
     page.on('pageerror', lambda e: print('pageerror:', e, flush=True))
     page.goto((ROOT / 'render-scene-sarang-uji-kamera-v1.html').as_uri())
-    page.wait_for_function('window.siap===true', timeout=180000)
+    page.wait_for_function('window.siap===true', timeout=600000)
     for f in range(f0, f1):
         page.evaluate(f'window.setTime({f / FPS:.4f})')
         page.screenshot(path=str(outdir / f'f{f:05d}.jpg'), type='jpeg', quality=90)
